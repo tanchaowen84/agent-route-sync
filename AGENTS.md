@@ -17,6 +17,8 @@ AgentRoute 维护上游规则、原生格式、索引、校验和自动发布。
 3. **浏览器配置**：按[浏览器检测与更新](#浏览器检测与更新)检查本机所有浏览器，在实际使用的配置档自动安装、配置并回读防护；需要本人确认或存在能力限制的项目单列状态。
 4. **实测与交付**：执行实际分流及同配置档 IP、DNS、WebRTC 检测，刷新后复查，按[交付与恢复](#交付与恢复)报告结果、备份位置、恢复方法和未验证项。
 
+准备覆盖前，核对公开清单和索引的生成时间与摘要。公开代超过 48 小时、时间明显超前或两者不一致时，按[同步与恢复](docs/SYNC.md)保留已验证的版本。首次接入无可用副本时暂停替换，报告具体缺口。
+
 ## 规则资源
 
 [公开索引](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/index.json)列出规则地址、动作和建议刷新间隔。[首页](README.md#rule-subscriptions)提供四个给 Agent 的格式入口和对应的原生规则集地址。[客户端参考](docs/CLIENTS.md#资源与规则语义)说明文件格式和规则语义。
@@ -70,7 +72,7 @@ WebRTC 防护是本次接入范围内每个浏览器的必做项。快速开始�
 
 配置后，Agent 在同一实际使用的配置档回读生效设置，逐项执行 IP、DNS 和 WebRTC 检测，核对适用的音视频功能。交付时逐个列出发现的浏览器及配置档、实际结果、恢复方法和检测入口。无法核实的检测项标为未验证。[IP 检测](https://ippure.com/) · [DNS 检测](https://ippure.com/DNS-Leak-Detect.html) · [WebRTC 检测](https://ippure.com/Browser-WebRTC-Leak-Detect.html)
 
-交付时说明 AgentRoute 规则集的刷新方式和自动刷新状态。
+交付时分别说明公开规则代及其时效、客户端规则集加载情况、节点订阅是否成功刷新。按[刷新和故障复核](docs/CLIENTS.md#refresh-review)比较刷新前后的首条命中与出口。关闭客户端 IPv6 只说明客户端设置，另验系统 IPv6 实际路径。
 
 <a id="issue-feedback"></a>
 

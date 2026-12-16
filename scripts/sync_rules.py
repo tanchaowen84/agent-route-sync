@@ -158,6 +158,20 @@ def validate_manifest(m):
     return date
 
 
+def publication_state(age):
+    if age < -300:
+        return 'future'
+    return 'stale' if age > 172800 else 'fresh'
+
+
+def validate_index(raw, manifest):
+    index = json.loads(raw)
+    if (not isinstance(index, dict) or index.get('schema_version') != 1
+            or index.get('generated_at_utc') != manifest['generated_at_utc']):
+        raise ValueError('index_generation_mismatch')
+    return index
+
+
 def cached_publication(path):
     manifest = path / 'manifest.json'
     if is_link(manifest): raise ValueError('cache_symlink_rejected')
@@ -183,8 +197,9 @@ def verify(root, generation):
         p = path / name
         if is_link(p.parent) or is_link(p) or not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != m['files'][name]:
             raise ValueError('cached_file_corrupt')
+    validate_index((path / 'index.json').read_bytes(), m)
     return {'generation': generation, 'directory': str(path.resolve()), 'age_seconds': round(age),
-            'stale': age > 172800, 'files': expected,
+            'stale': age > 172800, 'freshness': publication_state(age), 'files': expected,
             'missing_optional_resources': sorted(set(optional) - set(expected))}
 
 
@@ -298,7 +313,7 @@ def operate(command, root, fmt='all', fetch=get, release_sha=None):
         raw = fetch(BASE + sha + '/manifest.json'); m = json.loads(raw)
         published = validate_manifest(m)
         age = (datetime.now(timezone.utc) - published).total_seconds()
-        if not -300 <= age <= 172800: raise ValueError('publication_stale_or_future')
+        if publication_state(age) != 'fresh': raise ValueError('publication_stale_or_future')
         generation = sha + '-' + fmt
         if state['current'] == generation:
             return {'status': 'unchanged', **verify(root, generation)}
@@ -306,6 +321,10 @@ def operate(command, root, fmt='all', fetch=get, release_sha=None):
             held_path = directory(root, held)
             if sha == held.split('-', 1)[0] or published <= cached_publication(held_path)[1]:
                 return {'status': 'held', 'held_generation': held, **verify(root, state['current'])}
+        if state['current'] and sha != state['current'].split('-', 1)[0]:
+            current_path = directory(root, state['current'])
+            if published <= cached_publication(current_path)[1]:
+                raise ValueError('publication_not_newer')
         dest = directory(root, generation)
         dest.parent.mkdir(exist_ok=True)
         # Not mkdtemp: its 0700 would stay on the published generation directory.
@@ -327,9 +346,7 @@ def operate(command, root, fmt='all', fetch=get, release_sha=None):
                 if not data or len(data) > LIMIT or hashlib.sha256(data).hexdigest() != m['files'][name]:
                     raise ValueError('resource_hash_mismatch')
                 p = stage / name; p.parent.mkdir(exist_ok=True); p.write_bytes(data)
-            index = json.loads((stage / 'index.json').read_bytes())
-            if not isinstance(index, dict) or index.get('schema_version') != 1 or index.get('generated_at_utc') != m['generated_at_utc']:
-                raise ValueError('index_generation_mismatch')
+            index = validate_index((stage / 'index.json').read_bytes(), m)
             check_variant_index(fmt, index, m['files'])
             if dest.exists(): verify(root, generation)
             else:

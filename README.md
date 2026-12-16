@@ -8,7 +8,7 @@
 
 沿用你的客户端和节点。复制一段提示词，让 Agent 备份配置、替换旧规则、配好浏览器，再交付检测结果。
 
-[![自动构建](https://github.com/ryuu-restart/agent-route/actions/workflows/run.yml/badge.svg)](https://github.com/ryuu-restart/agent-route/actions/workflows/run.yml) [![规则库发布时间](https://img.shields.io/github/last-commit/ryuu-restart/agent-route/release?label=%E8%A7%84%E5%88%99%E5%BA%93%E5%8F%91%E5%B8%83%E6%97%B6%E9%97%B4&color=2d8e76)](https://github.com/ryuu-restart/agent-route/commits/release)
+[![自动构建](https://github.com/ryuu-restart/agent-route/actions/workflows/run.yml/badge.svg)](https://github.com/ryuu-restart/agent-route/actions/workflows/run.yml) [![公开规则时效](https://github.com/ryuu-restart/agent-route/actions/workflows/freshness.yml/badge.svg)](https://github.com/ryuu-restart/agent-route/actions/workflows/freshness.yml) [![规则库发布时间](https://img.shields.io/github/last-commit/ryuu-restart/agent-route/release?label=%E8%A7%84%E5%88%99%E5%BA%93%E5%8F%91%E5%B8%83%E6%97%B6%E9%97%B4&color=2d8e76)](https://github.com/ryuu-restart/agent-route/commits/release)
 
 **[快速开始](#agent-prompt)** · [接入前后对比](#test-results) · [规则直链](#rule-subscriptions) · [浏览器验收](#browser-checks)
 
@@ -19,7 +19,9 @@
   <img src="assets/hero.svg" width="1080" alt="三步接入：Agent 读取说明与索引，备份并替换旧业务规则；五类规则按序匹配，另接入 WebRTC 防护，未匹配走代理；检查所有浏览器并完成 IP、DNS、WebRTC 验收。">
 </picture>
 
-**先备份，再覆盖，最后实测。** 沿用节点与订阅，Agent 按客户端版本完成接入；规则每日校验发布，恢复方法随结果一起交付。
+**先备份，再覆盖，最后实测。** 规则每天计划构建，校验通过才发布。请看[公开索引](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/index.json)的 `generated_at_utc`。超过 48 小时，保留已验证的本地副本，按[同步与恢复](docs/SYNC.md)处理。
+
+规则只能处理客户端已接管的连接。关闭客户端 IPv6 后，系统仍可能绕行。Chrome、Safari、DNS、IPv6 和节点订阅刷新后的结果要分别验证。[一次 Mac 实测中的限制](docs/TEST-RESULTS.md)
 
 <a id="让我的-agent-接入"></a>
 <a id="agent-prompt"></a>
@@ -58,6 +60,8 @@
 - **DNS 截图可见结果**：接入前为国内电信及香港解析器；接入后为香港 Google / Cloudflare，未出现前图的国内电信。
 - **规则入口**：从 2,822 条、0 个外部资源，变为 27 条入口及 5 个远程规则集。
 - **节点与策略组**：前后均为 15 个节点、26 个策略组。
+
+这次 Safari 探测和全设备 IPv6 接管未通过。节点订阅刷新返回 HTTP 403，未验证成功刷新后的持久性。
 
 [查看完整测试记录与未验证项](docs/TEST-RESULTS.md)
 

@@ -240,11 +240,48 @@ def dataset_sizes(index):
     return {item['id']: item['resources']['surge']['entries'] for item in index['datasets']}
 
 
-def refuse_large_shrink(previous, current):
-    """A dataset that lost this much is damaged upstream, so keep serving the last good one."""
+# One transition from the pre-BGP-only release. Remove after the first successful publish.
+# https://github.com/gaoyifan/china-operator-ip/pull/68
+# https://github.com/Loyalsoldier/geoip/pull/475
+REVIEWED_CN_TRANSITION = {
+    'baseline': 'd7bafef641247d219e002e9f54777bf87eaf352a',
+    'source': '188fad39574a1f2b200f99810cba4b599821fec2',
+    'input_sha256': 'd8f00db886ef354c12234ff97bd68ae05367ec8afeac6e9979255f957900e10a',
+    'entries': (9735, 5431),
+    'output_sha256': {
+        'surge': 'ad0a82176b44fe1e21a7377e2d905e6d6cbd4a9a84c4806c476afc3b059d2e35',
+        'mihomo': '50b61369af91caf0aa2d86e7ec1813f1dd1a8b30a6bc55fc08f08edd7ff5a170',
+        'sing-box': 'ac49966867ccd2bf89f9b67708897ad796fbfe2c2da90edaf1a2cb5ab90424d7',
+    },
+}
+
+
+def reviewed_cn_transition(baseline, manifest, current, counts):
+    if not manifest:
+        return False
+    resources = next(row['resources'] for row in current['datasets'] if row['id'] == 'cn-ip')
+    source = manifest['source_versions']['china_ip']
+    return source['repository'] == 'Loyalsoldier/geoip' and source['path'] == 'text/cn.txt' and {
+        'baseline': baseline,
+        'source': source['commit'],
+        'input_sha256': manifest['source_sha256']['china_ip'],
+        'entries': counts,
+        'output_sha256': {key: resource['sha256'] for key, resource in resources.items()},
+    } == REVIEWED_CN_TRANSITION
+
+
+def refuse_large_shrink(previous, current, *, baseline=None, manifest=None):
+    """Stop unreviewed drops, including drops in other datasets during a migration."""
     sizes = dataset_sizes(current)
     for name, count in dataset_sizes(previous).items():
-        if sizes.get(name, 0) < count * (1 - MAX_SHRINK):
+        size = sizes.get(name, 0)
+        if size < count * (1 - MAX_SHRINK):
+            detail = f'{name} {count} -> {size}, baseline={baseline}'
+            if name == 'cn-ip' and reviewed_cn_transition(baseline, manifest, current, (count, size)):
+                print(f'::warning::Reviewed BGP-only transition: {detail}')
+                continue
+            if __name__ == '__main__':
+                print(f'::error::Dataset shrank by over 30%: {detail}')
             raise ValueError('dataset_shrank_too_much:' + name)
 
 
@@ -299,8 +336,11 @@ def main(output=Path('generated')):
         raw[key] = fetch(url)
         versions[key] = {'repository': repo, 'commit': sha, 'committed_at': committed_at, 'path': entry['path'], 'url': url}
     manifest = build(raw, output, versions)
-    if previous is not None and os.environ.get('AGENTROUTE_ALLOW_SHRINK') != 'true':
-        refuse_large_shrink(previous, json.loads((output / 'index.json').read_text(encoding='utf-8')))
+    if previous is not None:
+        current = json.loads((output / 'index.json').read_text(encoding='utf-8'))
+        print(json.dumps({'release_baseline': baseline, 'previous': dataset_sizes(previous),
+                          'candidate': dataset_sizes(current), 'sources': {key: v['commit'] for key, v in versions.items()}}))
+        refuse_large_shrink(previous, current, baseline=baseline, manifest=manifest)
     stale = stale_repositories(versions, datetime.datetime.now(datetime.timezone.utc))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:

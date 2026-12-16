@@ -41,6 +41,11 @@ class Marker(http.server.BaseHTTPRequestHandler):
     timeout = 3
 
     def do_CONNECT(self):
+        if self.server.events is not None:
+            self.server.events.append((self.server.tag, self.path))
+        if self.server.failure and self.server.failure.is_set():
+            self.send_error(502)
+            return
         self.send_response(200)
         self.end_headers()
         if self.rfile.readline(8) == b'probe\n':
@@ -51,9 +56,11 @@ class Marker(http.server.BaseHTTPRequestHandler):
 
 
 @contextmanager
-def marker(tag):
+def marker(tag, events=None, failure=None):
     with http.server.HTTPServer((LOOPBACK, 0), Marker) as server:
         server.tag = tag
+        server.events = events
+        server.failure = failure
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
@@ -171,7 +178,7 @@ def http_host(address):
 def routed(route_port, logfile, address, expected_tag, expected_host):
     offset = logfile.stat().st_size
     with closing(http.client.HTTPConnection(LOOPBACK, route_port, timeout=3)) as conn:
-        conn.set_tunnel(http_host(address), 9000)
+        conn.set_tunnel(address if isinstance(address, str) else http_host(address), 9000)
         conn.connect()
         conn.sock.sendall(b'probe\n')
         with conn.sock.makefile('rb') as reader:

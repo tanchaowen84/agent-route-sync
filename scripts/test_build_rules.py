@@ -154,9 +154,35 @@ class SourceGenerationTests(unittest.TestCase):
         published = self.index(private=1, reject=1, proxy=27000, direct=1, **{'cn-ip': 1})
         with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(ValueError, 'dataset_shrank_too_much:proxy'):
             self.run_main(folder, fresh, published)
-        with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(self.run_main(folder, fresh, published, {'AGENTROUTE_ALLOW_SHRINK': 'true'}),
-                             'release_baseline=' + 'b' * 40 + '\n')
+        # The retired blanket override must never exempt an unrelated dataset.
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(ValueError, 'dataset_shrank_too_much:proxy'):
+            self.run_main(folder, fresh, published, {'AGENTROUTE_ALLOW_SHRINK': 'true'})
+
+    def test_reviewed_transition_is_bound_to_inputs_and_all_three_outputs(self):
+        review = build_rules.REVIEWED_CN_TRANSITION
+        old, new = review['entries']
+        previous = self.index(**{'cn-ip': old, 'direct': 1000})
+        current = self.index(**{'cn-ip': new, 'direct': 1000})
+        resources = current['datasets'][0]['resources']
+        for fmt, digest in review['output_sha256'].items():
+            resources[fmt] = {'entries': new, 'sha256': digest}
+        source = {'commit': review['source'], 'path': 'text/cn.txt', 'repository': 'Loyalsoldier/geoip'}
+        manifest = {'source_versions': {'china_ip': source}, 'source_sha256': {'china_ip': review['input_sha256']}}
+        context = {'baseline': review['baseline'], 'manifest': manifest}
+        with contextlib.redirect_stdout(io.StringIO()):
+            refuse_large_shrink(previous, current, **context)
+            for obj, field, bad in [
+                (context, 'baseline', 'a' * 40), (source, 'commit', 'b' * 40), (source, 'path', 'other'),
+                (manifest['source_sha256'], 'china_ip', 'c' * 64), (resources['surge'], 'entries', new - 1),
+                *((r, 'sha256', '0' * 64) for r in resources.values()),
+            ]:
+                with self.subTest(field=field), patch.dict(obj, {field: bad}), self.assertRaisesRegex(
+                        ValueError, 'dataset_shrank_too_much:cn-ip'):
+                    refuse_large_shrink(previous, current, **context)
+            current['datasets'][1]['resources']['surge']['entries'] = 699
+            with self.assertRaisesRegex(ValueError, 'dataset_shrank_too_much:direct'):
+                refuse_large_shrink(previous, current, **context)
+
 
 
 class ReleaseBaselineTests(unittest.TestCase):

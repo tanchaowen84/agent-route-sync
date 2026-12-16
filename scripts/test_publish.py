@@ -1,4 +1,5 @@
 """Run the release workflow's own shell steps against a disposable, file-only Git remote."""
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -76,10 +77,11 @@ class PublishWorkflowTests(unittest.TestCase):
                               cwd=directory, env={**self.env, **env}, capture_output=True,
                               text=True, timeout=30)
 
-    def candidate(self, content, **git_env):
+    def candidate(self, content, *, stamp=None, **git_env):
         directory = Path(tempfile.mkdtemp(dir=self.root))
         (directory / 'rules.txt').write_bytes(content)
-        manifest = json.dumps({'files': {'rules.txt': hashlib.sha256(content).hexdigest()}}).encode()
+        manifest = json.dumps({'generated_at_utc': stamp or datetime.now(timezone.utc).isoformat(),
+                               'files': {'rules.txt': hashlib.sha256(content).hexdigest()}}).encode()
         (directory / 'manifest.json').write_bytes(manifest)
         check = self.step('prepare', directory, MANIFEST_SHA256=hashlib.sha256(manifest).hexdigest(), **git_env)
         return directory, check
@@ -134,6 +136,14 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertEqual(self.git('-C', str(self.remote), 'for-each-ref'), '')
         self.remote.rename(self.root / 'disconnected.git')
         self.assertNotEqual(self.publish(candidate, 'absent', self.master).returncode, 0)
+
+    def test_expired_and_future_artifacts_never_reach_push(self):
+        now = datetime.now(timezone.utc)
+        for stamp in (now - timedelta(hours=49), now + timedelta(minutes=6), now.replace(tzinfo=None)):
+            with self.subTest(stamp=stamp):
+                directory, check = self.candidate(b'valid bytes', stamp=stamp.isoformat())
+                self.assertNotEqual(check.returncode, 0)
+                self.assertFalse((directory / '.git').exists())
 
     def test_tree_validation_detects_git_changing_the_contents(self):
         attrs = self.root / 'attributes'

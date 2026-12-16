@@ -48,6 +48,27 @@ class SyncTests(unittest.TestCase):
         self.bad=None;self.age=49
         with self.assertRaises(ValueError):self.sync()
         self.assertEqual((self.root/'current.json').read_bytes(),before)
+    def test_replayed_release_keeps_both_verified_generations(self):
+        self.published[self.sha] = datetime.now(timezone.utc) - timedelta(hours=3)
+        first = self.sync()
+        self.sha = 'b' * 40
+        second = self.sync()
+        self.sha = 'a' * 40
+        for pin in (None, self.sha):
+            with self.assertRaisesRegex(ValueError, 'publication_not_newer'):
+                operate('sync', self.root, fetch=self.fetch, release_sha=pin)
+        self.assertEqual(operate('verify', self.root)['generation'], second['generation'])
+        self.assertEqual(operate('rollback', self.root)['generation'], first['generation'])
+
+    def test_cache_cannot_hide_age_by_changing_only_manifest_date(self):
+        result = self.sync()
+        path = Path(result['directory']) / 'manifest.json'
+        manifest = json.loads(path.read_bytes())
+        manifest['generated_at_utc'] = '2026-01-01T00:00:00Z'
+        path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'index_generation_mismatch'):
+            operate('status', self.root)
+
     def test_rollback_holds_until_a_newer_release(self):
         self.sync();self.sha='b'*40;self.sync()
         self.assertEqual(operate('rollback',self.root)['generation'],'a'*40+'-all')
