@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T02:41:26.109363+00:00",
+  "generated_at_utc": "2026-12-18T01:39:43.484300+00:00",
   "scope": "domestic_direct_and_adblock",
   "sources": {
     "china_domains": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/release/direct-list.txt",
@@ -9,42 +9,42 @@
     "china_ip": "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/text/cn.txt"
   },
   "source_sha256": {
-    "china_domains": "d852e3a781190c5408ed1a987f7b97ebefd56571a60877362a0c99a660672445",
-    "foreign_domains": "d3c41bbfedb07867c96dae8a6839ef19035eed66c2b3c701e742b898ed1b5017",
-    "advertising_domains": "5620171bd848bd52e0eb33fcacce41490e6fbc224fcb2d87cf4d374bbca6781c",
-    "private_domains": "e47e0f71fb6bc46d40a4178ee356c9d615512ccef25ba00838ca0e66e332ab34",
+    "china_domains": "02cf0322b3112e6c5e1cfd57559e70364dd19abc9d80a5e74b88b9cdb924ae15",
+    "foreign_domains": "d1c034e7d4f57fdcc5810d93bf263f27eff316aeb248fdd1d392088b5a910e6a",
+    "advertising_domains": "cf6785a5a7975c396015e1dd858c9710407c0b7934f9a76bd2ac22406e990896",
+    "private_domains": "b5981be4616cf338bd8dbcd1e5339d0366d623878615f361537561c3900b10cb",
     "china_ip": "ab01c19a9e27616dd9ce8695e19718b97f3d6b83f81d1f7c8a932b124db3a9e9"
   },
   "counts": {
-    "exact_domains": 61,
-    "suffix_domains": 107990,
+    "exact_domains": 52,
+    "suffix_domains": 108192,
     "ip_prefixes": 5440,
-    "adblock_domains": 215720,
+    "adblock_domains": 216115,
     "private_domains": 132
   },
-  "excluded_overseas_domain_entries": 730,
+  "excluded_overseas_domain_entries": 207,
   "files": {
-    "direct.list": "aa00b838d54d7a7613e3c89914d564d366b376b313d7c734fb5a0c9b2d753017",
-    "direct.json": "66797038aba00050cc886d07d760bbc2f8589ab0737490d5204c8e2f48a96cc3",
-    "direct.domains": "574f265b7cf4d626601ee9e3de171a62473d6127eb7315fbe7e95d6502e96ba3",
+    "direct.list": "ad5d6b110cf96093595cad8c8b9c04e132194d2c82fd55b1b9f87d969272ee2c",
+    "direct.json": "51cb9587cc1cca8d0b4b31d3eab77d896cdad842ed424de57b565d73484bdeed",
+    "direct.domains": "9090cf8e699e46fe868bd16613c3b213fcc8fb9067eae100661c0e57745137cf",
     "direct.ipcidr": "5b77e8329e4a65e02a3a675c9bae762e476f65556245a7117f3cbc8c7cff40fe",
-    "reject.domains": "4ac227dd4082ae63d937b0270835f6343241a9e843d13ec183b8602e8b427ef6",
-    "reject.list": "254b6bb28371dc3d3595fadec84bf0d12817b2b9dbaf7484e08b315c3dc99a12",
-    "reject.json": "fa973a337f199d653466234100dbb0b2e8d90238429712d47581ae3145cfb8d6",
+    "reject.domains": "95c642b8df0e9a41b992117cf2336e1eb049fe7fc1ea96e9ab313e5532bdaa8d",
+    "reject.list": "a7c49dd58fcd5fd6abe4a6cf9f2a4380ee4260a5f9ca8b267e027305445a8683",
+    "reject.json": "7a35a45457ee2983162df66b595552ab26988109a834b0c96b2701c604b1b56d",
     "private.domains": "d2028cded1294f9851d04263e111df9e94c4b2d262d855e778a8cf77f552392c",
-    "proxy-source.txt": "d3c41bbfedb07867c96dae8a6839ef19035eed66c2b3c701e742b898ed1b5017",
+    "proxy-source.txt": "d1c034e7d4f57fdcc5810d93bf263f27eff316aeb248fdd1d392088b5a910e6a",
     "surge/private.list": "0a12195dca956080fae8d577186a5760887fda60fdc3f6a08238cd68a32c8045",
     "mihomo/private.yaml": "cf90beec68da49318d2c94b5ccf1cc68b12dad979cc0bbec3ba5afb0b16ebd3a",
     "sing-box/private.json": "8f859e68be575c23468a848b73ef0651505c80dcdf2180e1f2794e638ae637bb",
-    "surge/reject.list": "254b6bb28371dc3d3595fadec84bf0d12817b2b9dbaf7484e08b315c3dc99a12",
-    "mihomo/reject.yaml": "61158c910563e9dc6ff441196f415cc6768d817cb8a3b23a5e4e2b1639727dd9",
-    "sing-box/reject.json": "fa973a337f199d653466234100dbb0b2e8d90238429712d47581ae3145cfb8d6",
-    "surge/proxy.list": "0be9f63d75b4f7a3884bdd0688f6c05ae6701b79ece00d670fbf1c316fabcd2d",
-    "mihomo/proxy.yaml": "e39918d197fc51691b9d9f31f308463799e2ffce81be3babfd170e6907bce19d",
-    "sing-box/proxy.json": "847fb482fe48aa91ff97b7dfbe9a51f15451c0c4d7e0a15799b82a5795eeb867",
-    "surge/direct.list": "c926a7fd3985b29228e96d33bb2df17e0cb7ee86fd87618667e1e2585672c195",
-    "mihomo/direct.yaml": "f28905d7ffcc229703dae7bf535085d2a790bd1d8e4533baa2fe9f57598c1572",
-    "sing-box/direct.json": "cdad49b287bb1371c627396ccb393cb4dbffe5f59577f416e2bcd78dc9509c50",
+    "surge/reject.list": "a7c49dd58fcd5fd6abe4a6cf9f2a4380ee4260a5f9ca8b267e027305445a8683",
+    "mihomo/reject.yaml": "94b35589a6f49784c39dcf935a36aeee9a6bcac5e1cbcee3ca60bde5b823c935",
+    "sing-box/reject.json": "7a35a45457ee2983162df66b595552ab26988109a834b0c96b2701c604b1b56d",
+    "surge/proxy.list": "ba45545f6bf359be8b87c8fdad7ad83d15e8d8d489e1114c894ae76b61cf26ff",
+    "mihomo/proxy.yaml": "3c4bcb0db08c2c406db43d3533a2406e97daec3621e9d3938b14bf1fa0a07cf4",
+    "sing-box/proxy.json": "b617cedaa0a1add5bfd21e8fbb1a71a90d16039f7dbc0f350ba8974ea7b5ca57",
+    "surge/direct.list": "0fd6dd2a91806150a18892f952b96be1a423d4a124b4d588b5680bd0dd911fb3",
+    "mihomo/direct.yaml": "248707074ef3878e25f4bdde7d1eeea938e09f2dc85d71eca7485ceff2e3a2ae",
+    "sing-box/direct.json": "ba692f4eafae442e39b2c2c1eb0d53dbd1fc96a17c0661423add85c191953259",
     "surge/cn-ip.list": "2dbe48eb7c013bc588404f75cfe34c071af429742b3527325b407b5f01306772",
     "mihomo/cn-ip.yaml": "bb636f0e59f37127450cc49a04a3e9bd0f7ac5f35f990fc0178309ff521d3cfd",
     "sing-box/cn-ip.json": "bfedffbf792c3822a3f048439d1a2a67d3bdc4b07cb95ff3851afd29564ebe30",
@@ -52,7 +52,7 @@
     "mihomo/webrtc-guard.yaml": "34ed50e915b356feb90368b5d5d2df88acda37b53d7ff99a26b68a4e6d3b103f",
     "sing-box/webrtc-guard.json": "d016b8949a2bfabc60efb40184529f2c84834d8344cab662c1f1e441ada51217",
     "sing-box/non-cn-ip.json": "8bec81f5e04397653a500e1fbdce4c09878c7a5662686ac998a6f67460be236c",
-    "index.json": "4da203448e448ba362267d54562107248103e1d689aefb4bd83035f704a5a3c1",
+    "index.json": "38c1b8368bef5452cf03015eada38cbb898d154416acefd7157dbe1fd082d9e8",
     "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "sources.json": "831cb649cc3dfcfadb2ff476fec8c8e46977771b1d7f94e2a193f63057b8b206",
     "NOTICE.md": "913159c13407f455ccc608cf88fcf0e262b3fceb5fe7c6012e10f9052128e97f",
@@ -63,18 +63,18 @@
     "licenses/Loyalsoldier-geoip-LICENSE-GPL.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "licenses/Niklaus88-Clash-Config-LICENSE.txt": "34da761f0f669f9001cc41a2a30b499843e69f6d699fc7a98db9ee942758e40a",
     "mihomo/private.mrs": "df452ab1bfb572f366f00001fa4525f16f137dc670aed2c60af0100dc397d3ec",
-    "mihomo/reject.mrs": "4f7040b1340db9fd782374cfbf8f58482e3eb8ae2a6778dae3b197b84d2e4ce5",
-    "mihomo/proxy.mrs": "9dae9e92908ddcd5800a295e020de2e86066822b1cec90dcd671162a47dba785",
-    "mihomo/direct.mrs": "65ea0fd876905e13b239aeb29de93ea8063cac6456d8610c1fe53ec762fe37fd",
+    "mihomo/reject.mrs": "b23d2f22a9d4faae7d58b5bf0c18dd549c10bd60de054eb91d461679c40dc4af",
+    "mihomo/proxy.mrs": "12a94759dd807bcde2b1aa68569e1dbd921c4e1820193b534880e6e35266f787",
+    "mihomo/direct.mrs": "0d31af2a380a53e0b75db2483e1934d7f9ba261a8b6661000bcba8b60302fd3c",
     "mihomo/cn-ip.mrs": "aa4ca144d92cb78fe57d5dec51a18968e09513cbd56e525cb994808ab272eab7",
     "sing-box/private.srs": "23951153c8d241d6636b192e835f6c2c01d9cddcfd12448134a52df82a60607b",
-    "sing-box/reject.srs": "13729f683dfefe5c93d74998673ea7945c3a03d0c9ce794c6dbf286a512ecfb7",
-    "sing-box/proxy.srs": "714feed4216e57d63482cea5f3d6d45f15bb66b4cb66ca169922a8ccd8a5c90a",
-    "sing-box/direct.srs": "bbc4433ff1c13cfc0bff225d7339437d7f8ac77801cc1474a4c820a161ed901c",
+    "sing-box/reject.srs": "d035a3be3b22f027c163cf476abef31a779819eb568d1dd8c6c31cdf5f06afa7",
+    "sing-box/proxy.srs": "7620b2c2b36ee72746ecb4a216d2fd439f013d32fdee28db387a5dbf6495d196",
+    "sing-box/direct.srs": "9551a32334a5e54393e7b7b79255f94485303b19a31422d8b84cfaddb87bca16",
     "sing-box/cn-ip.srs": "2365a8f070ce30d44ab00993be4dc3c8396fb6ccc1c35221dfd4db7e253495fd",
     "sing-box/webrtc-guard.srs": "88beed80cb598de0c3c0602882094d493f4ab9f643fb3fa76995082f6e73e276",
     "sing-box/non-cn-ip.srs": "5eb9c6db2966c6b02c94a08a9b92dc6ea9215281fc7e45c10901614d3a84a368",
-    "proxy.domains": "23f7fea0be3923114f31dd2d556f1684ef9b389fc7002b6841fb3745c6394d75"
+    "proxy.domains": "a5339330b1ec5ea4bc5902cec42f65827b19065565cc6dc4d7f60a8e7f5c883d"
   },
   "application_or_country_groups_generated": false,
   "public_formats_version": 1,
@@ -82,31 +82,31 @@
   "source_versions": {
     "china_domains": {
       "repository": "Loyalsoldier/v2ray-rules-dat",
-      "commit": "726f16779ff7356117c4e73e3ec10599d3fcca25",
-      "committed_at": "2026-12-16T22:05:03Z",
+      "commit": "56b01baefe7b9f61f1172599c6901417c6e30737",
+      "committed_at": "2026-12-17T22:06:28Z",
       "path": "direct-list.txt",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/726f16779ff7356117c4e73e3ec10599d3fcca25/direct-list.txt"
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/56b01baefe7b9f61f1172599c6901417c6e30737/direct-list.txt"
     },
     "foreign_domains": {
       "repository": "Loyalsoldier/v2ray-rules-dat",
-      "commit": "726f16779ff7356117c4e73e3ec10599d3fcca25",
-      "committed_at": "2026-12-16T22:05:03Z",
+      "commit": "56b01baefe7b9f61f1172599c6901417c6e30737",
+      "committed_at": "2026-12-17T22:06:28Z",
       "path": "proxy-list.txt",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/726f16779ff7356117c4e73e3ec10599d3fcca25/proxy-list.txt"
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/56b01baefe7b9f61f1172599c6901417c6e30737/proxy-list.txt"
     },
     "advertising_domains": {
       "repository": "Loyalsoldier/v2ray-rules-dat",
-      "commit": "726f16779ff7356117c4e73e3ec10599d3fcca25",
-      "committed_at": "2026-12-16T22:05:03Z",
+      "commit": "56b01baefe7b9f61f1172599c6901417c6e30737",
+      "committed_at": "2026-12-17T22:06:28Z",
       "path": "reject-list.txt",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/726f16779ff7356117c4e73e3ec10599d3fcca25/reject-list.txt"
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/56b01baefe7b9f61f1172599c6901417c6e30737/reject-list.txt"
     },
     "private_domains": {
       "repository": "Loyalsoldier/domain-list-custom",
-      "commit": "5fecb20e3676242223c7222fd0552237ecac20ce",
-      "committed_at": "2026-12-17T00:15:55Z",
+      "commit": "cb144a267c30a2a1373a82d58f2656ea42155925",
+      "committed_at": "2026-12-17T21:26:14Z",
       "path": "private.txt",
-      "url": "https://raw.githubusercontent.com/Loyalsoldier/domain-list-custom/5fecb20e3676242223c7222fd0552237ecac20ce/private.txt"
+      "url": "https://raw.githubusercontent.com/Loyalsoldier/domain-list-custom/cb144a267c30a2a1373a82d58f2656ea42155925/private.txt"
     },
     "china_ip": {
       "repository": "Loyalsoldier/geoip",
@@ -118,7 +118,7 @@
   },
   "skipped_syntax": {
     "china_domains": {
-      "regexp": 7,
+      "regexp": 3,
       "keyword": 0
     },
     "foreign_domains": {
