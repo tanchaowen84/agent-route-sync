@@ -102,7 +102,7 @@ def export_webrtc_guard(output):
                    'resources': resources}
 
 
-def export(output, domain_groups, networks, generated_at):
+def export(output, domain_groups, networks, generated_at, domestic_coverage):
     files, entries = {}, []
     public_networks = public_china_networks(networks)
     for rule in BUSINESS:
@@ -131,6 +131,7 @@ def export(output, domain_groups, networks, generated_at):
         'update_interval_seconds': 86400, 'max_source_age_seconds': 172800,
         'order': list(ORDER),
         'datasets': entries,
+        'domestic_coverage': domestic_coverage,
         'protections': [protection],
         'helpers': [{'id': DNS_HELPER.id, 'purpose': DNS_HELPER.label, **helper}],
         'credentials_required': False, 'contains_nodes': False,

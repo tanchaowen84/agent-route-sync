@@ -11,7 +11,7 @@ from jsonschema import FormatChecker, ValidationError
 
 from build_rules import build
 from check_contracts import format_checker, validate_generated
-from rule_fixtures import source_inputs
+from rule_fixtures import source_inputs, source_versions
 
 
 class ArtifactContractTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class ArtifactContractTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.manifest = build(source_inputs(), self.root)
+        self.manifest = build(source_inputs(), self.root, source_versions())
         self.index = json.loads((self.root / 'index.json').read_text(encoding='utf-8'))
 
     def write_metadata(self):
@@ -35,6 +35,38 @@ class ArtifactContractTests(unittest.TestCase):
         self.write_metadata()
         _, result = validate_generated(self.root)
         self.assertEqual(result['verified_files'], len(self.manifest['files']))
+
+    def test_missing_detail_provenance_and_forged_coverage_are_rejected(self):
+        for table, key, error in (
+                (self.manifest['source_versions'], 'china_details', 'source_version_inventory'),
+                (self.manifest['source_sha256'], 'china_details', 'rule_source_inventory'),
+                (self.manifest, 'domestic_details', 'domestic_details_psl'),
+                (self.index, 'domestic_coverage', 'invalid_domestic_coverage')):
+            old = table.pop(key)
+            self.write_metadata()
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, error):
+                validate_generated(self.root)
+            table[key] = old
+        self.manifest['domestic_details']['direct_cn_names'] += 1
+        self.index['domestic_coverage']['direct_cn_names'] += 1
+        self.write_metadata()
+        with self.assertRaisesRegex(ValueError, 'invalid_direct_cn_coverage'):
+            validate_generated(self.root)
+
+    def test_consistent_hashes_do_not_hide_a_changed_domain_projection(self):
+        for fmt in ('mihomo', 'sing-box'):
+            resource = self.index['datasets'][3]['resources'][fmt]
+            path = self.root / resource['path']
+            original = path.read_bytes()
+            for data in (original.replace(b'qpic.cn', b'other.cn'), original):
+                path.write_bytes(data)
+                digest = hashlib.sha256(data).hexdigest()
+                self.manifest['files'][resource['path']] = resource['sha256'] = digest
+                self.write_metadata()
+                if data != original:
+                    with self.subTest(fmt=fmt), self.assertRaisesRegex(ValueError, 'domain_projection_mismatch'):
+                        validate_generated(self.root)
+        validate_generated(self.root)
 
     def test_actual_format_checkers_are_required(self):
         incomplete = FormatChecker(formats=['ipv4'])

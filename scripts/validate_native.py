@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
+from check_routes import SAMPLES
 from rule_catalog import (BASE_URL, BUSINESS, DNS_HELPER, GUARD, LEGACY_FILES, RESOURCE_BY_ID,
                           VARIANT_SOURCE_FORMAT, format_variants)
 
@@ -85,6 +86,10 @@ def check_sing_box_membership(sing_box, generated, binaries):
         ('direct', 'localhost', True), ('direct', 'router.home.arpa', True),
         ('webrtc-guard', 'stun.example', True), ('webrtc-guard', 'mail.example', False),
     ]
+    if 'domestic_coverage' in json.loads((generated / 'index.json').read_bytes()):
+        cases.extend(('direct', host, True) for host in SAMPLES['direct'])
+        cases.extend(('proxy', host, True) for host in SAMPLES['proxy'])
+        cases.extend(('direct', host, False) for host in SAMPLES['proxy'] + SAMPLES['unlisted'])
     china = json.loads((generated / RESOURCE_BY_ID['cn-ip'].path('sing-box')).read_bytes())
     prefixes = [ipaddress.ip_network(value) for rule in china['rules'] for value in rule['ip_cidr']]
     for version, local in ((4, '127.0.0.1'), (6, '::1')):

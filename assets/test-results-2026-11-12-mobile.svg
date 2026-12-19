@@ -1,36 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="922" viewBox="0 0 600 922" role="img" aria-labelledby="title desc">
-  <title id="title">AgentRoute 接入前后对比，移动版</title>
-  <desc id="desc">2026-11-12 用户试跑，同一 Chrome 配置档和节点。WebRTC 从 3 项返回直连 IP，变为 9 项均未报告泄露。DNS 截图可见的国内电信解析器未再出现。27 条规则入口及 5 个远程规则集接管分流，15 个节点与 26 个策略组保留。</desc>
-  <rect x="1" y="1" width="598" height="920" rx="20" fill="#f6f8fb" stroke="#dce3eb"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
-    <text x="24" y="40" font-size="22" font-weight="600" fill="#536579">AGENTROUTE · 2026.11.12</text>
-    <text x="24" y="91" font-size="36" font-weight="700" fill="#152b40">同一节点，接入前后对比</text>
-    <text x="24" y="130" font-size="25" fill="#536579">FlClash + Chrome · 同一配置档</text>
-
-    <rect x="24" y="154" width="552" height="206" rx="12" fill="#fff" stroke="#dce3eb"/>
-    <text x="46" y="198" font-size="29" font-weight="700" fill="#152b40">WebRTC · 本次 9 项探测</text>
-    <text x="46" y="246" font-size="26" fill="#91421d">使用前</text>
-    <text x="151" y="246" font-size="29" font-weight="600" fill="#91421d">3 项返回直连 IP</text>
-    <text x="46" y="292" font-size="26" fill="#176a5b">接入后</text>
-    <text x="151" y="292" font-size="29" font-weight="700" fill="#176a5b">9 项均未报告泄露</text>
-    <text x="46" y="335" font-size="24" fill="#536579">限该 Chrome 配置档的本次结果</text>
-
-    <rect x="24" y="378" width="552" height="212" rx="12" fill="#fff" stroke="#dce3eb"/>
-    <text x="46" y="422" font-size="29" font-weight="700" fill="#152b40">DNS · 截图可见结果</text>
-    <text x="46" y="470" font-size="26" fill="#91421d">使用前</text>
-    <text x="151" y="470" font-size="26" fill="#34485d">国内电信 + 香港解析器</text>
-    <text x="46" y="516" font-size="26" fill="#176a5b">接入后</text>
-    <text x="151" y="516" font-size="26" font-weight="600" fill="#176a5b">香港 Google / Cloudflare</text>
-    <text x="46" y="560" font-size="24" fill="#536579">可见范围内未出现前图的国内电信</text>
-
-    <rect x="24" y="608" width="552" height="164" rx="12" fill="#fff" stroke="#dce3eb"/>
-    <text x="46" y="652" font-size="29" font-weight="700" fill="#152b40">分流规则</text>
-    <text x="46" y="698" font-size="26" fill="#34485d">使用前  2,822 条 · 0 个外部资源</text>
-    <text x="46" y="742" font-size="26" font-weight="600" fill="#176a5b">接入后  27 条入口 + 5 个远程规则集</text>
-
-    <rect x="24" y="790" width="552" height="108" rx="12" fill="#fff" stroke="#dce3eb"/>
-    <text x="46" y="833" font-size="29" font-weight="700" fill="#152b40">节点与策略组保留</text>
-    <text x="46" y="875" font-size="27" fill="#176a5b">前后均为 15 个节点 · 26 个策略组</text>
-
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="433" viewBox="0 0 700 433" role="img" aria-labelledby="title desc">
+<title id="title">Chrome 的 WebRTC 探测中返回直连 IP 的项目</title>
+<desc id="desc">接入前 3 项，接入后 0 项。前后各 9 项。仅限本次结果。</desc>
+<style>.paper{fill:#F3F7FC}.fg{fill:#0C1730}.mute{fill:#455873}.bar{fill:#D0DDEF}.red{fill:#F35D32}.div{stroke:#D1DCEA}@media (prefers-color-scheme:dark){.paper{fill:#0C1932}.fg{fill:#F1F6FF}.mute{fill:#ACBFDD}.bar{fill:#334A69}.red{fill:#FF875F}.div{stroke:#334A69}}</style>
+<rect class="paper" width="700" height="433" rx="22"/><g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" >
+<text x="42" y="61" font-size="33" font-weight="650" fill="none" class="fg">WebRTC 返回直连 IP 的项目</text>
+<text x="42" y="106" font-size="25" font-weight="450" fill="none" class="mute">同一 Chrome 配置档、同一节点</text>
+<text x="42" y="175" font-size="31" font-weight="600" fill="none" class="mute">接入前</text>
+<text x="658" y="175" font-size="44" font-weight="720" fill="none" class="fg" text-anchor="end">3 / 9</text>
+<rect class="red" x="42" y="202" width="60.44" height="25" rx="7"/><rect class="red" x="111.44" y="202" width="60.44" height="25" rx="7"/><rect class="red" x="180.89" y="202" width="60.44" height="25" rx="7"/><rect class="bar" x="250.33" y="202" width="60.44" height="25" rx="7"/><rect class="bar" x="319.78" y="202" width="60.44" height="25" rx="7"/><rect class="bar" x="389.22" y="202" width="60.44" height="25" rx="7"/><rect class="bar" x="458.67" y="202" width="60.44" height="25" rx="7"/><rect class="bar" x="528.11" y="202" width="60.44" height="25" rx="7"/><rect class="bar" x="597.56" y="202" width="60.44" height="25" rx="7"/><text x="42" y="304" font-size="31" font-weight="600" fill="none" class="mute">接入后</text>
+<text x="658" y="304" font-size="44" font-weight="720" fill="none" class="fg" text-anchor="end">0 / 9</text>
+<rect class="bar" x="42" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="111.44" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="180.89" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="250.33" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="319.78" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="389.22" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="458.67" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="528.11" y="331" width="60.44" height="25" rx="7"/><rect class="bar" x="597.56" y="331" width="60.44" height="25" rx="7"/><text x="42" y="399" font-size="23" font-weight="480" fill="none" class="mute">2026 年 11 月 12 日单次试跑</text>
+</g>
 </svg>

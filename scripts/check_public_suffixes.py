@@ -2,7 +2,6 @@
 """Assess the scope of the published reject/private domain rules against a fixed PSL."""
 import argparse
 from contextlib import ExitStack
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -13,11 +12,10 @@ from requests_file import FileAdapter
 import tldextract
 
 from build_rules import DOMAIN, LOCAL_PRIVATE_LABELS
+from psl_snapshot import SNAPSHOT, SNAPSHOT_SHA256, verified_snapshot
 from rule_catalog import RESOURCE_BY_ID
 
 
-SNAPSHOT = Path(__file__).resolve().parents[1] / 'validation/psl/public_suffix_list.dat'
-SNAPSHOT_SHA256 = '017501d3fa7911c60ac7e0f68df4122b07216c585c15dc30e0f0c74b8d13a2b9'
 LOCAL_PRIVATE_SCOPES = LOCAL_PRIVATE_LABELS | {'home.arpa'}
 
 
@@ -39,8 +37,7 @@ def rule_ancestors(rules):
 
 class PublicSuffixes:
     def __init__(self, snapshot=SNAPSHOT):
-        if hashlib.sha256(snapshot.read_bytes()).hexdigest() != SNAPSHOT_SHA256:
-            raise ValueError('PSL snapshot SHA-256 mismatch')
+        verified_snapshot(snapshot)
         options = dict(suffix_list_urls=(snapshot.resolve().as_uri(),), cache_dir=None,
                        fallback_to_snapshot=False)
         self.extract = tldextract.TLDExtract(include_psl_private_domains=True, **options)

@@ -11,7 +11,7 @@ from jsonschema import ValidationError
 from build_rules import ROOT, build
 from check_contracts import validate_generated
 from rule_catalog import BASE_URL, RESOURCE_BY_ID, format_variants
-from rule_fixtures import source_inputs
+from rule_fixtures import source_inputs, source_versions
 from validate_native import candidate_replacements, localized_mihomo, localized_sing_box, to_local_rule_sets
 
 
@@ -20,7 +20,7 @@ class VariantContractTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / 'release'
-        self.manifest = build(source_inputs(), self.root)
+        self.manifest = build(source_inputs(), self.root, source_versions())
         self.index = json.loads((self.root / 'index.json').read_bytes())
 
     def add_variants(self):
@@ -64,7 +64,7 @@ class VariantContractTests(unittest.TestCase):
         self.save()
         _, result = validate_generated(self.root, require_variants=True)
         self.assertEqual(result['format_variants'], 16)
-        self.assertEqual(result['verified_files'], 51)
+        self.assertEqual(result['verified_files'], 52)
         for path, original in originals.items():
             self.assertEqual((self.root / path).read_bytes(), original)
 

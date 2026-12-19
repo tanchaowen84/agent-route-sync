@@ -1,5 +1,7 @@
 # reject 与 private 的公共后缀检查
 
+[国内直连明细](MAINTAINING.md#国内直连明细)也使用同一份固定快照。生成器用标准库排除 ICANN 与 PRIVATE 边界、边界的所有上级以及通配规则直接覆盖的名称，对精确候选和后缀候选均适用。此处宁可略过通配规则的例外。离线测试使用完整 PSL 解析结果独立核对这份排除范围。以下报告只统计 `reject` 和 `private`，不用于推断整份 `direct` 的覆盖范围。
+
 一条后缀规则会影响域名本身和全部子域。例如 `DOMAIN-SUFFIX,co.nz` 会覆盖新西兰 `co.nz` 下不同注册人的网站。`reject` 会拦截这些连接，`private` 会将它们纳入本地直连。发布验证读取当代 `surge/reject.list` 与 `surge/private.list`，区分精确规则与后缀规则，并使用公共后缀表（PSL）核对覆盖范围。[PSL 官方格式](https://github.com/publicsuffix/list/wiki/Format)
 
 | 规则覆盖范围 | 发布处理 |

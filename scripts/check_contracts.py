@@ -12,7 +12,9 @@ import tempfile
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from build_rules import DOMAIN, REGISTRY, ROOT, build
+from build_rules import COVERAGE_KEYS, DOMAIN, REGISTRY, ROOT, SOURCES, build, check_source_versions
+from check_routes import check_routes
+from psl_snapshot import SNAPSHOT_SHA256
 from public_formats import WEBRTC_KEYWORDS, WEBRTC_PORTS
 from release_files import regular_files, verify_manifest_files
 from rule_catalog import (BASE_URL, DNS_HELPER, FORMATS, GUARD, LEGACY_FILES, RESOURCE_BY_ID,
@@ -65,7 +67,20 @@ def verified_metadata(directory):
     verify_manifest_files(paths, files)
     if index['generated_at_utc'] != manifest['generated_at_utc']:
         raise ValueError('Index and manifest belong to different generations')
-    return paths, index, files
+    return paths, index, manifest
+
+
+def check_domestic_inputs(index, manifest):
+    check_source_versions(manifest['source_versions'])
+    if manifest['sources'] != SOURCES or set(manifest.get('source_sha256', {})) != SOURCES.keys():
+        raise ValueError('rule_source_inventory_invalid')
+    details = manifest.get('domestic_details', {})
+    if details.get('psl_sha256') != SNAPSHOT_SHA256:
+        raise ValueError('domestic_details_psl_missing_or_changed')
+    if (details['narrowed_to_exact'] > details['added_exact']
+            or details['added_exact'] + details['added_suffix'] > details['usable_entries']
+            or any(index.get('domestic_coverage', {}).get(key) != details[key] for key in COVERAGE_KEYS)):
+        raise ValueError('invalid_domestic_coverage')
 
 
 def compatibility_and_license_files(paths, files, historical):
@@ -138,7 +153,8 @@ def check_format_variants(index, files, paths, base_url, required):
 
 
 def validate_generated(directory, *, historical=False, require_variants=False):
-    paths, index, files = verified_metadata(directory)
+    paths, index, manifest = verified_metadata(directory)
+    files = manifest['files']
     published = compatibility_and_license_files(paths, files, historical)
     base_url = index.get('base_url', '')
     if not base_url.endswith('/') or (not historical and base_url != BASE_URL):
@@ -199,6 +215,9 @@ def validate_generated(directory, *, historical=False, require_variants=False):
     published.update(variant_paths)
     if published != files.keys():
         raise ValueError(f'Unrecognized public files: {sorted(files.keys() - published)}')
+    if not historical:
+        check_domestic_inputs(index, manifest)
+        check_routes(directory, index['domestic_coverage'])
 
     return index, {'schemas': 2, 'verified_files': len(files),
                    'datasets': len(index['datasets']), 'protections': len(guards), 'helpers': len(helpers),
@@ -253,10 +272,10 @@ def main():
     else:
         if args.historical or args.require_variants:
             parser.error('--historical and --require-variants require --generated')
-        from rule_fixtures import source_inputs
+        from rule_fixtures import source_inputs, source_versions
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder)
-            build(source_inputs(), output)
+            build(source_inputs(), output, source_versions())
             index, result = validate_generated(output)
             result.update(check_documentation(index))
     print(json.dumps(result))

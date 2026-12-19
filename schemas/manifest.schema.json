@@ -19,6 +19,21 @@
       "additionalProperties": {"$ref": "#/$defs/digest"}
     },
     "source_sha256": {"type": "object", "additionalProperties": {"$ref": "#/$defs/digest"}},
+    "domestic_details": {
+      "type": "object",
+      "required": ["usable_entries", "flagged_names", "pruned_parents", "added_exact", "added_suffix", "narrowed_to_exact", "psl_sha256", "direct_cn_names", "direct_cn_suffixes"],
+      "properties": {
+        "usable_entries": {"type": "integer", "minimum": 1000},
+        "flagged_names": {"type": "integer", "minimum": 0},
+        "pruned_parents": {"type": "integer", "minimum": 0},
+        "added_exact": {"type": "integer", "minimum": 0},
+        "added_suffix": {"type": "integer", "minimum": 0},
+        "narrowed_to_exact": {"type": "integer", "minimum": 0},
+        "psl_sha256": {"$ref": "#/$defs/digest"},
+        "direct_cn_names": {"type": "integer", "minimum": 1000},
+        "direct_cn_suffixes": {"type": "integer", "minimum": 1000}
+      }
+    },
     "source_versions": {
       "type": "object",
       "additionalProperties": {

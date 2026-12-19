@@ -7,9 +7,14 @@ import json
 import os
 from pathlib import Path
 import re
+import tempfile
 import time
 import urllib.request
+from check_routes import check_routes
+from domain_rules import domestic_details, exclude_foreign, matches
+from psl_snapshot import SNAPSHOT_SHA256
 from public_formats import LOCAL, export
+from release_files import regular_files, verify_manifest_files
 from rule_catalog import DATASETS, LEGACY_FILES, REPOSITORY
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +34,7 @@ MUST_NOT_BE_DIRECT = ('raw.githubusercontent.com', 'www.google.com', 'www.gstati
                       'api.openai.com', 'gemini.google.com')
 # Upstream lists move by well under 1% a day, so a large drop means damage rather than news.
 MAX_SHRINK = 0.3
+COVERAGE_KEYS = ('usable_entries', 'direct_cn_names', 'direct_cn_suffixes')
 # The China IP source updates about weekly; two quiet weeks means someone should look.
 UPSTREAM_STALE_DAYS = 14
 
@@ -80,27 +86,6 @@ def domains(text):
     return exact, suffix
 
 
-def parents(domain):
-    parts = domain.split('.')
-    return ['.'.join(parts[index:]) for index in range(len(parts))]
-
-
-def exclude_foreign(exact, suffix, foreign_exact, foreign_suffix):
-    foreign_parents = {parent for domain in foreign_exact | foreign_suffix for parent in parents(domain)}
-    exact = {domain for domain in exact if domain not in foreign_exact
-             and not any(parent in foreign_suffix for parent in parents(domain))}
-    # A positive suffix cannot express a foreign child exception. Remove such
-    # broad entries (including the .cn umbrella); specific domestic domains and
-    # China IPs still match the same DIRECT dataset, with proxy DNS for IP lookup.
-    suffix = {domain for domain in suffix if domain not in foreign_parents
-              and not any(parent in foreign_suffix for parent in parents(domain))}
-    return exact, suffix
-
-
-def matches(domain, exact, suffix):
-    return domain in exact or any(parent in suffix for parent in parents(domain))
-
-
 # Early checks in the standard-library builder. CI separately checks the full pinned PSL.
 BROAD_DOMAIN_BASELINE = {'com.cn', 'net.cn', 'org.cn', 'co.uk', 'com.au', 'co.jp'}
 LOCAL_PRIVATE_LABELS = {'internal', 'localdomain', 'example', 'invalid', 'localhost', 'test', 'local', 'lan'}
@@ -140,7 +125,34 @@ def private_domains(text):
     return exact, suffix
 
 
+def check_source_versions(versions):
+    """Each repository/ref is resolved once, including both domain-list-custom inputs."""
+    if set(versions) != SOURCES.keys():
+        raise ValueError('source_version_inventory_invalid')
+    if any(REGISTRY['inputs']['china_details'][key] != REGISTRY['inputs']['private_domains'][key]
+           for key in ('repository', 'ref')):
+        raise ValueError('china_details_must_share_private_source')
+    pins = {}
+    for name, spec in REGISTRY['inputs'].items():
+        version = versions[name]
+        repo, path = spec['repository'], spec['path']
+        sha, date = version.get('commit', ''), version.get('committed_at')
+        if (not re.fullmatch(r'[0-9a-f]{40}', sha) or sha == '0' * 40 or not date
+                or version.get('repository') != repo or version.get('path') != path
+                or version.get('url') != f'https://raw.githubusercontent.com/{repo}/{sha}/{path}'
+                or pins.setdefault((repo, spec['ref']), (sha, date)) != (sha, date)):
+            raise ValueError(f'invalid_source_pin:{name}')
+
+
 def build(raw, output, versions=None):
+    if set(raw) != SOURCES.keys():
+        raise ValueError('rule_source_inventory_invalid')
+    # A replay may supply the same pinned inputs in a different insertion order.
+    raw = {key: raw[key] for key in SOURCES}
+    if versions is not None:
+        check_source_versions(versions)
+        versions = {key: {field: versions[key][field] for field in
+                          ('repository', 'commit', 'committed_at', 'path', 'url')} for key in SOURCES}
     ad_exact, ad_suffix = advertising_domains(raw['advertising_domains'])
     exact, suffix = domains(raw['china_domains'])
     if len(exact) + len(suffix) <= 1000:
@@ -151,10 +163,9 @@ def build(raw, output, versions=None):
     if not all(matches(domain, foreign_exact, foreign_suffix) for domain in ('www.google.com', 'github.com')):
         raise ValueError('foreign_domain_coverage_lost')
     before_domain_count = len(exact) + len(suffix)
+    original_suffix = suffix
     exact, suffix = exclude_foreign(exact, suffix, foreign_exact, foreign_suffix)
     excluded_count = before_domain_count - len(exact) - len(suffix)
-    if any(matches(domain, exact, suffix) for domain in MUST_NOT_BE_DIRECT):
-        raise ValueError('foreign_domain_would_be_direct')
     if not all(matches(domain, exact, suffix) for domain in
                ('www.baidu.com', 'www.qq.com', 'www.taobao.com', 'www.jd.com')):
         raise ValueError('domestic_domain_would_be_proxied')
@@ -162,6 +173,20 @@ def build(raw, output, versions=None):
     exact.update(private_exact)
     suffix.update(private_suffix | {'local', 'lan', 'home.arpa'})
     exact.add('localhost')
+    extra_exact, extra_suffix, details = domestic_details(
+        raw['china_details'], original_suffix - suffix, direct=(exact, suffix),
+        proxy=(foreign_exact, foreign_suffix), private=(private_exact, private_suffix),
+        reject=(ad_exact, ad_suffix))
+    exact.update(extra_exact)
+    suffix.update(extra_suffix)
+    if 'cn' in suffix or any(matches(domain, exact, suffix) for domain in MUST_NOT_BE_DIRECT):
+        raise ValueError('foreign_domain_would_be_direct')
+    details['psl_sha256'] = SNAPSHOT_SHA256
+    details['direct_cn_names'] = sum(name.endswith('.cn') for name in exact | suffix)
+    # A feed changing domain: to full: can retain every name and lose its children.
+    details['direct_cn_suffixes'] = sum(name.endswith('.cn') for name in suffix)
+    if details['direct_cn_suffixes'] < 1000:
+        raise ValueError('direct_cn_coverage_lost')
     networks = set(map(str, LOCAL))
     china_network_count = 0
     for line in raw['china_ip'].splitlines():
@@ -206,7 +231,7 @@ def build(raw, output, versions=None):
     public_files = export(output, {
         'direct': (exact, suffix), 'proxy': (foreign_exact, foreign_suffix),
         'private': (private_exact, private_suffix), 'reject': (ad_exact, ad_suffix),
-    }, ordered_networks, generated_at)
+    }, ordered_networks, generated_at, {key: details[key] for key in COVERAGE_KEYS})
     manifest = {
         'generated_at_utc': generated_at,
         'scope': 'domestic_direct_and_adblock', 'sources': SOURCES,
@@ -215,6 +240,7 @@ def build(raw, output, versions=None):
                    'adblock_domains': len(ad_exact) + len(ad_suffix),
                    'private_domains': len(private_exact) + len(private_suffix)},
         'excluded_overseas_domain_entries': excluded_count,
+        'domestic_details': details,
         'files': {name: hashlib.sha256((output / name).read_bytes()).hexdigest()
                   for name in LEGACY_FILES},
         'application_or_country_groups_generated': False,
@@ -273,7 +299,17 @@ def reviewed_cn_transition(baseline, manifest, current, counts):
 def refuse_large_shrink(previous, current, *, baseline=None, manifest=None):
     """Stop unreviewed drops, including drops in other datasets during a migration."""
     sizes = dataset_sizes(current)
-    for name, count in dataset_sizes(previous).items():
+    old = dataset_sizes(previous)
+    # Earlier v1 indexes have no detail counters. Losing all .cn detail would
+    # otherwise look like a small fluctuation in the much larger direct set.
+    if 'domestic_coverage' in previous:
+        for key in COVERAGE_KEYS:
+            count = previous['domestic_coverage'].get(key)
+            size = current.get('domestic_coverage', {}).get(key)
+            if any(type(value) is not int or value < 1 for value in (count, size)):
+                raise ValueError('invalid_domestic_coverage:' + key)
+            old[key], sizes[key] = count, size
+    for name, count in old.items():
         size = sizes.get(name, 0)
         if size < count * (1 - MAX_SHRINK):
             detail = f'{name} {count} -> {size}, baseline={baseline}'
@@ -335,19 +371,43 @@ def main(output=Path('generated')):
         url = 'https://raw.githubusercontent.com/' + repo + '/' + sha + '/' + entry['path']
         raw[key] = fetch(url)
         versions[key] = {'repository': repo, 'commit': sha, 'committed_at': committed_at, 'path': entry['path'], 'url': url}
-    manifest = build(raw, output, versions)
-    if previous is not None:
-        current = json.loads((output / 'index.json').read_text(encoding='utf-8'))
-        print(json.dumps({'release_baseline': baseline, 'previous': dataset_sizes(previous),
-                          'candidate': dataset_sizes(current), 'sources': {key: v['commit'] for key, v in versions.items()}}))
-        refuse_large_shrink(previous, current, baseline=baseline, manifest=manifest)
     stale = stale_repositories(versions, datetime.datetime.now(datetime.timezone.utc))
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.agentroute-build-', dir=output.parent) as folder:
+        staged = Path(folder) / 'candidate'
+        manifest = build(raw, staged, versions)
+        check_routes(staged, manifest['domestic_details'])
+        if previous is not None:
+            current = json.loads((staged / 'index.json').read_text(encoding='utf-8'))
+            print(json.dumps({'release_baseline': baseline, 'previous': dataset_sizes(previous),
+                              'candidate': dataset_sizes(current), 'sources': {key: v['commit'] for key, v in versions.items()}}))
+            refuse_large_shrink(previous, current, baseline=baseline, manifest=manifest)
+        install_checked_generation(staged, output, manifest['files'])
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
             stream.write('release_baseline=' + baseline + '\n')
             if stale:
                 stream.write('stale_upstreams=' + ','.join(stale) + '\n')
-    print(json.dumps({**manifest['counts'], 'stale_upstreams': stale}))
+    print(json.dumps({**manifest['counts'], 'domestic_details': manifest['domestic_details'],
+                      'stale_upstreams': stale}))
+
+
+def install_checked_generation(staged, output, files):
+    """A failed download, build or coverage check must leave previous outputs untouched."""
+    paths = regular_files(staged)
+    verify_manifest_files(paths, files)
+    if not os.path.lexists(output):
+        staged.rename(output)
+        return
+    # Preserve the local rebuild workflow. Reject unrelated files and symlinks
+    # before replacing any bytes. A reader can verify the manifest written last.
+    if not regular_files(output).keys() <= paths.keys() or any((output / name).is_dir() for name in paths):
+        raise ValueError('generation_inventory_invalid')
+    for name in [*files, 'manifest.json']:
+        target = output / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        paths[name].replace(target)
 
 
 if __name__ == '__main__':

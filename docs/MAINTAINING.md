@@ -54,11 +54,36 @@ WebRTC 防护独立发布三种格式，不改变五类业务规则的十五个�
 
 维护账号的安全就是所有下游的安全：开启两步验证，不把写权限交给不受信任的自动化。`master` 已禁止强推和删除。
 
+## 更新项目首页
+
+[GitHub 首页](../README.md)保留可直接复制的接入提示词和规则表。[官网](https://ryuu-restart.github.io/agent-route/)从同一份提示词、[规则目录](../scripts/rule_catalog.py)和客户端入口生成。网站使用仓库内的静态资源，字标采用 [Manrope](https://github.com/googlefonts/manrope) 的轮廓。
+
+在仓库根目录指定一个尚不存在的输出目录。只需 Python 标准库。
+
+```sh
+python3 -B scripts/build_site.py ../agentroute-pages
+```
+
+改动 [站点模板](../site/)、提示词、客户端入口或规则路径时，先通过单元测试，再核对四个客户端的文件顺序、复制内容、浅色和深色界面及窄屏布局。确认发布范围后，将生成目录中的文件（含 `.nojekyll`）作为 `gh-pages` 分支根目录的内容提交，保留该分支历史。GitHub Pages 从该分支发布。上线后回读官网与 GitHub 首页，确认互链、资源与提示词。仅更新名单时，各直链随 `release` 更新，无需重建网页。
+
 ## 修改规则定义
 
 五类业务规则、WebRTC 防护和 DNS 辅助资源的用途、动作、顺序、格式与路径集中在[规则目录](../scripts/rule_catalog.py)。生成器从这里读取定义。改完目录后运行 `python3 -B scripts/update_rule_catalog.py --write`，更新四份客户端入口、首页规则表、Schema 中对应的约束和单文件同步工具内嵌的下载清单。省略 `--write` 会检查这些文件是否一致。旧版 v1 的顺序另有兼容用例。
 
-两次构建对比时固定五个输入、来源版本和生成时间，核对整个输出目录，包含旧九文件和清单。[只读工具](INSPECT.md)可进一步解释哪份名单变了、一个样本会先命中哪组，以及各客户端验证到了哪一步。
+两次构建对比时固定六个输入、来源版本、公共后缀表和生成时间，核对整个输出目录，包含旧九文件和清单。[只读工具](INSPECT.md)可进一步解释哪份名单变了、一个样本会先命中哪组，以及各客户端验证到了哪一步。
+
+### 国内直连明细
+
+上游可能用一个大后缀代替许多具体域名。若 `direct-list.txt` 给出 `cn`，而 `proxy-list.txt` 要求 `google.cn` 走代理，单独使用直连名单的下游就无法表达这个例外。生成器仍然去掉宽后缀，再从与 `private.txt` 同仓库、同提交的 `geolocation-cn.txt` 恢复更具体的名称。六份输入仍生成五类业务规则。
+
+1. 只处理因下级代理条目而删除的直连后缀。若该后缀本身或其上级已指定代理，跳过这棵子树。只考虑更具体且未命中原直连集的名称。
+2. 接受无标签或只有 `@cn` 的 `full:` 和 `domain:`。前者只匹配本名。其他标签按风险标记处理，包括广告、遥测、混合标签和未知标签。保留正则、关键字的跳过统计。损坏的域名、未知行格式或明细不足会中止构建。
+3. 排除[公共后缀与平台边界](PUBLIC-SUFFIX.md)、防护关键字，以及和内网或代理名单冲突的候选。拒绝规则或风险标签覆盖本名时不补入。若冲突仅在下级，则只保留本名的精确匹配，不自动生成 `www` 等子域。明细筛选不重写已有广告、遥测或主直连名单。
+4. 结果并入 `direct` 的主格式、兼容格式及可选格式。引用该集的 DNS 策略随同更新。保留 Mihomo 的 `cn-ip,no-resolve` 与默认代理，域名未命中且没有真实 IP 时仍可能使用默认代理。
+
+`manifest.json` 的 `domestic_details` 记录未标风险的多标签条目数、风险名称数、被移除的父域数、补入的精确与后缀数、其中收窄为精确的数量以及 PSL 摘要。`index.json` 的 `domestic_coverage` 单独追踪明细条目数、最终直连集里以 `.cn` 结尾的去重名称数和其中的后缀数。这三项至少各 1,000 条。上一代已有计数时，任一项减少超过 30% 会停止生成。单独核对后缀数可以发现名单条数不变但大量子域失去覆盖的情况。旧 v1 发布可用 `--historical` 复查。
+
+构建和校验都会对照三种主格式的域名规则，按优先级核对[关键样本](../scripts/check_routes.py)。样本只用于断言，不参与规则生成。回归时先检查来源提交、同代名单的冲突及标签变化。输入、覆盖和样本校验通过后才写入目标目录。对已有本地目录逐文件替换，最后写清单。对外发布仍由独立验证与发布任务负责。
 
 ## 为同一版文本生成试用格式
 
@@ -91,10 +116,10 @@ python3 -B scripts/check_sing_box_dns.py --sing-box /path/to/sing-box
 
 DNS 检查用合成 DNS 答案和两个本地接收端，检查 sing-box 1.14.4 对名单外域名和裸 IP 选择的出口。测试通过表示复现了[示例说明](../examples/README.md)中的行为，包括双栈混合域名可能有一路直连。
 
-文档检查使用固定版本的 lychee 离线核对本地链接、章节和图片。公共后缀检查读取仓库内固定版本的表，报告广告与内网名单是否会覆盖整个公共后缀。原生检查另外让 sing-box 对编译后的七份资源运行 18 个命中与不命中样本。[公共后缀结果判读](PUBLIC-SUFFIX.md)
+文档检查使用固定版本的 lychee 离线核对本地链接、章节和图片。公共后缀检查读取仓库内固定版本的表，报告广告与内网名单是否会覆盖整个公共后缀。原生检查另外让 sing-box 对编译后的七份资源运行命中与不命中样本，含国内入口与代理例外。[公共后缀结果判读](PUBLIC-SUFFIX.md)
 
 无参数的合约检查使用测试数据并核对公开文档。带 `--generated` 的检查读取指定目录里的真实文件，核对五类业务规则的顺序、动作、路径，以及索引、清单和文件摘要。复查早期 v1 发布时，可用 `--generated <目录> --historical` 识别当时尚未提供的可选资源。CI 对新发布执行当前契约。维护验证环境按 `requirements-dev.txt` 安装，包括日期时间和 URI 格式检查所需的依赖。构建使用 Python 3.9+ 标准库，原生检查另外使用 PyYAML，同步工具需要 3.11+。本地运行这些命令无需项目密钥或 sudo。
 
-数据来源为 Loyalsoldier 的 [v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)（direct / proxy / reject）、[domain-list-custom](https://github.com/Loyalsoldier/domain-list-custom)（private）与 [geoip](https://github.com/Loyalsoldier/geoip)（中国 IP）。固定 URL 和每次输入摘要写入 manifest；海外原文 `proxy-source.txt` 与国内冲突清洗来自同一批下载。保留本仓库 [GPL-3.0 LICENSE](../LICENSE) 和来源说明。
+数据来源为 Loyalsoldier 的 [v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)（direct / proxy / reject）、[domain-list-custom](https://github.com/Loyalsoldier/domain-list-custom)（private 与国内直连明细）和 [geoip](https://github.com/Loyalsoldier/geoip)（中国 IP）。固定 URL 和每次输入摘要写入 manifest。海外原文 `proxy-source.txt` 与国内冲突清洗来自同一批下载。保留本仓库 [GPL-3.0 LICENSE](../LICENSE) 和来源说明。
 
 提交问题请提供脱敏的环境、版本、generation、错误分类与复现步骤，不附节点密码、订阅令牌、浏览器 Cookie 或原始业务日志。

@@ -9,6 +9,15 @@
     "generated_at_utc": {"type": "string", "format": "date-time"},
     "files": {"type": "object", "additionalProperties": {"$ref": "#/$defs/digest"}},
     "source_versions": {"type": "object"},
+    "domestic_coverage": {
+      "type": "object",
+      "required": ["usable_entries", "direct_cn_names", "direct_cn_suffixes"],
+      "properties": {
+        "usable_entries": {"type": "integer", "minimum": 1000},
+        "direct_cn_names": {"type": "integer", "minimum": 1000},
+        "direct_cn_suffixes": {"type": "integer", "minimum": 1000}
+      }
+    },
     "sources": {"type": "object"},
     "base_url": {"$ref": "#/$defs/uri"},
     "manifest_url": {"$ref": "#/$defs/uri"},

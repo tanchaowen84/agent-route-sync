@@ -108,8 +108,8 @@ class SourceGenerationTests(unittest.TestCase):
                     'new': {'repository': 'a/new', 'committed_at': '2026-11-14T00:00:00+00:00'}}
         self.assertEqual(stale_repositories(versions, now), ['a/old'])
 
-    def run_main(self, folder, committed_at, published, environment=None):
-        raw = source_inputs()
+    def run_main(self, folder, committed_at, published, environment=None, raw=None):
+        raw = raw or source_inputs()
         inputs = build_rules.REGISTRY['inputs']
 
         urls = []
@@ -137,7 +137,33 @@ class SourceGenerationTests(unittest.TestCase):
             build_rules.main(Path(folder) / 'generated')
         expected_urls = [refs_url] if published is None else [refs_url, index_url]
         self.assertEqual(urls[:len(expected_urls)], expected_urls)
+        self.assertEqual(urls.count('https://api.github.com/repos/Loyalsoldier/domain-list-custom/commits/release'), 1)
+        for name in ('private.txt', 'geolocation-cn.txt'):
+            self.assertIn('https://raw.githubusercontent.com/Loyalsoldier/domain-list-custom/' + 'a' * 40 + '/' + name, urls)
         return step_output.read_text(encoding='utf-8')
+
+    def test_failed_route_or_size_check_preserves_previous_local_generation(self):
+        fresh = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        published = self.index(private=1, reject=1, proxy=27000, direct=1, **{'cn-ip': 1})
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'generated'
+            self.run_main(folder, fresh, None)
+            def snapshot():
+                return {p.relative_to(output): p.read_bytes() for p in output.rglob('*') if p.is_file()}
+            baseline = snapshot()
+            raw = source_inputs()
+            raw['china_details'] = raw['china_details'].replace('domain:qpic.cn', 'domain:not-qpic.cn')
+            with self.assertRaisesRegex(ValueError, 'route_regression'):
+                self.run_main(folder, fresh, None, raw=raw)
+            self.assertEqual(snapshot(), baseline)
+            with self.assertRaisesRegex(ValueError, 'dataset_shrank_too_much'):
+                self.run_main(folder, fresh, published)
+            self.assertEqual(snapshot(), baseline)
+            self.assertFalse(list(Path(folder).glob('.agentroute-build-*')))
+            raw = source_inputs()
+            raw['china_details'] += 'domain:new-entry.cn\n'
+            self.run_main(folder, fresh, None, raw=raw)
+            self.assertIn('+.new-entry.cn', (output / 'mihomo/direct.yaml').read_text())
 
     def test_main_records_upstream_dates_and_reports_stale_sources(self):
         fresh = datetime.datetime.now(datetime.timezone.utc).isoformat()

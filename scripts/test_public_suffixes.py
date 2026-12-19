@@ -7,8 +7,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+import idna
+
 from build_rules import advertising_domains, private_domains
 from check_public_suffixes import PublicSuffixes, assess, main
+from psl_snapshot import detail_boundaries
 
 
 class PublicSuffixTests(unittest.TestCase):
@@ -25,6 +28,17 @@ class PublicSuffixTests(unittest.TestCase):
                     self.assertEqual(self.psl.classify(dataset, 'DOMAIN-SUFFIX', name), ('blocked', 'ICANN'))
                     self.assertEqual(self.psl.classify(dataset, 'DOMAIN', name), ('review', 'ICANN'))
             self.assertIsNone(self.psl.classify(dataset, 'DOMAIN-SUFFIX', 'example.co.nz'))
+
+    def test_detail_filter_covers_all_pinned_boundaries_and_ancestors(self):
+        names, wildcards = detail_boundaries()
+        self.assertFalse((self.psl.icann_parents | self.psl.private_parents) - names)
+        for rule in self.psl.extract.tlds:
+            if rule.startswith('!'):
+                continue
+            name = rule.removeprefix('*.')
+            if not name.isascii():
+                name = idna.encode(name, uts46=True).decode('ascii')
+            self.assertIn(name, wildcards if rule.startswith('*.') else names)
 
     def test_wildcard_and_exception(self):
         self.assertEqual(self.psl.classify('reject', 'DOMAIN-SUFFIX', 'example.ck'), ('blocked', 'ICANN'))
