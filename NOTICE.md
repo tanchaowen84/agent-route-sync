@@ -26,6 +26,8 @@
 
 ## Loyalsoldier/domain-list-custom
 
+同一提交的 `private.txt` 用于内网规则，`geolocation-cn.txt` 用于恢复因代理例外而失去覆盖的国内明细。后者由上游[导出流程](https://github.com/Loyalsoldier/domain-list-custom/blob/d176f1e11686d83dd790fa6bf171096d1d95af7c/.github/workflows/build.yml#L47-L60)从 v2fly/domain-list-community 生成。AgentRoute 筛除有冲突、带风险标签或范围过宽的明细。若冲突仅来自下级域名的拒绝规则或风险标签，则将该后缀收窄为精确匹配。
+
 - Author: Loyalsoldier
 - Role: direct
 - Project: https://github.com/Loyalsoldier/domain-list-custom
@@ -54,6 +56,7 @@
 - Declared license: MIT
 - Evidence: https://github.com/Loyalsoldier/v2ray-rules-dat/blob/master/.github/workflows/run.yml
 - License: https://github.com/v2fly/domain-list-community/blob/master/LICENSE
+- Preserved original: [licenses/v2fly-domain-list-community-LICENSE.txt](licenses/v2fly-domain-list-community-LICENSE.txt)
 
 ## felixonmars/dnsmasq-china-list
 

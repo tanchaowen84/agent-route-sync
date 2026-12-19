@@ -99,8 +99,16 @@
       "license_status": "Repository-declared; dataset notices also apply",
       "evidence": "https://github.com/Loyalsoldier/v2ray-rules-dat/blob/master/.github/workflows/run.yml",
       "license_metadata_evidence": "https://api.github.com/repos/v2fly/domain-list-community",
+      "export_evidence": "https://github.com/Loyalsoldier/domain-list-custom/blob/d176f1e11686d83dd790fa6bf171096d1d95af7c/.github/workflows/build.yml#L47-L60",
       "license_urls": [
         "https://github.com/v2fly/domain-list-community/blob/master/LICENSE"
+      ],
+      "license_copies": [
+        {
+          "path": "licenses/v2fly-domain-list-community-LICENSE.txt",
+          "sha256": "b9d84a22870d3f21c91a4c6e410c9cc51d00902f5233ad0c84011479244bf7d2",
+          "source": "https://github.com/v2fly/domain-list-community/blob/22f1fbf7ef812e1ff38cf5406c6e0c8e36fd8cd3/LICENSE"
+        }
       ]
     },
     {
@@ -241,6 +249,13 @@
       "path": "direct-list.txt",
       "upstream_cadence": "upstream-controlled",
       "transformation": "conflict filtering, exact/suffix preservation, format conversion; legacy mixed IP exports retained"
+    },
+    "china_details": {
+      "repository": "Loyalsoldier/domain-list-custom",
+      "ref": "release",
+      "path": "geolocation-cn.txt",
+      "upstream_cadence": "upstream-controlled",
+      "transformation": "same commit as private.txt; restore specific unlabelled or @cn children of pruned suffixes after conflict and public suffix checks; narrow to exact names above rejected or tagged descendants"
     },
     "foreign_domains": {
       "repository": "Loyalsoldier/v2ray-rules-dat",
