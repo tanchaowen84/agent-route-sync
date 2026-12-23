@@ -2,10 +2,10 @@
   "upstream_repository": "https://github.com/ryuu-restart/agent-route.git",
   "upstream_commits": {
     "master": "c2ccf37daf5ea9fc62d04a22cbb6db27f9f4d00a",
-    "release": "be09097ad6a3f84ef956147a8e023d5e87dc48b1"
+    "release": "1ba516be32fc1909b28405c210db9c1a981ebe8b"
   },
-  "release_generated_at_utc": "2026-12-22T03:27:29.567323+00:00",
-  "synced_at_utc": "2026-12-22T06:42:44.058689+00:00",
+  "release_generated_at_utc": "2026-12-23T02:45:11.184297+00:00",
+  "synced_at_utc": "2026-12-23T05:58:41.794827+00:00",
   "source_excludes": [
     ".github/"
   ],
