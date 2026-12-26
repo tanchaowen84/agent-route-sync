@@ -9,6 +9,8 @@ python scripts/sync_rules.py verify --output /your/rules-cache
 python scripts/sync_rules.py rollback --output /your/rules-cache
 ```
 
+自托管完整静态版本见 [VPS 用法 D](VPS.md#d)。`all` 只覆盖常规文本及随附资源，缺少可选二进制、兼容文件和许可等发布物，不能拿缓存根目录做镜像。
+
 Windows 使用自己的目录路径。`--format` 默认选 `all`，下载三套传统文本。也可以单选 `mihomo`、`surge` 或 `sing-box`。Surge 和 Shadowrocket 共用 `surge`。输出目录必须显式传入。退出码 0 表示成功，1 表示同步或校验失败，命令参数错误返回 2。成功及业务错误输出 JSON，参数用法输出到 stderr。
 
 具有 `format_variants` 的发布代还可选 `mrs`、`srs`、`domain-set`。MRS 缓存含 classical 防护 YAML，SRS 含防护与 DNS 辅助，Surge 纯域名缓存附带参考配置所需的中国 IP、防护、扩展匹配与 DNS 映射 LIST。所选格式缺失或摘要不符时，此次同步失败，原指针保留。较早的同步脚本可以继续读取新版发布中的文本，但无法识别新格式的缓存目录名。试用时使用独立的 `--output` 目录，可随时回到原有文本缓存。[格式选择](FORMATS.md)

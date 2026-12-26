@@ -2,7 +2,7 @@
 
 <a id="客户端适配原则"></a>
 
-[AGENTS](../AGENTS.md) 提供规则入口和操作边界。具体接法由使用者的 Agent 根据现有配置和实际客户端版本决定。
+[AGENTS](../AGENTS.md) 提供规则入口和操作边界。具体接法由使用者的 Codex 根据现有配置和实际客户端版本决定。
 
 Mihomo、sing-box 和 Surge 可以按当版索引选择同一规则的其他文件格式。小火箭使用已有 LIST 入口。[可选格式与使用方法](FORMATS.md)
 
@@ -17,7 +17,7 @@ Mihomo、sing-box 和 Surge 可以按当版索引选择同一规则的其他文�
 | 现有代理客户端接入规则 | 按实际客户端能力[替换业务分流](#replace-business-rules)，验证已接管的流量 |
 | 明确要求完整设备接入 | 按 [TUN 前置检查](#tun-required)和[逐项验收](DNS-WEBRTC.md#acceptance)验证获准的流量、DNS、WebRTC 和持久化 |
 | VPS 只作节点 | 在电脑上负责分流的客户端接入。VPS 继续作为原有代理出口 |
-| 获准在服务器或网关上接入 | 改实际执行分流的配置。结论覆盖该核心接管的流量，直连使用该服务器或网关的出站网络 |
+| 获准在服务器或网关上接入 | 先选 [VPS 用法](VPS.md)并隔离管理面。结论覆盖该核心接管的流量，直连使用该服务器或网关的出站网络 |
 | 仅同步或分发规则文件 | 按[同步工具](SYNC.md)核对文件更新和校验 |
 
 只接规则时，向用户说明哪些应用实际经过该客户端。VPN 只有应用或 IP 网段分流时，说明域名或拦截能力的缺口。修改远程服务器前，先确认断开 SSH 后仍能通过独立入口恢复。
@@ -26,9 +26,9 @@ Mihomo、sing-box 和 Surge 可以按当版索引选择同一规则的其他文�
 
 ## 替换业务分流
 
-在获准的配置中，用 AgentRoute 的五类规则和默认代理兜底整段替换旧业务分流。停用节点订阅、客户端覆写、模块和其他来源中的旧业务规则及其规则集引用，也停用旧的最终兜底。原配置及各生效来源先备份，供恢复时使用。
+在获准的配置中，用 AgentRoute 的五类规则和默认代理兜底整段替换旧业务分流。保留节点订阅，只停用来自订阅、覆写、模块等来源的旧业务规则、关联规则集引用和旧的最终兜底。原配置及各生效来源先备份，供恢复时使用。
 
-节点订阅继续用于更新节点。保留可用节点、必要策略组，以及节点连接、引导解析、内网、DNS 接管和核心自有地址所需的技术规则。默认代理策略组须核实实际通过代理节点出站。使用者另行提出并确认的自定义业务例外按约定处理，域名类例外按同一域名条件保留经确认的解析去向。
+节点订阅继续用于更新节点。保留可用节点、必要策略组，以及节点连接、引导解析、内网、DNS 接管和核心自有地址所需的技术规则。默认代理策略组须核实实际通过代理节点出站。保留现有用户例外和域名解析去向，冲突先确认，未经授权不删除。
 
 检查订阅、模块和客户端覆写留下的 DNS 规则、解析器及回退设置。与 [DNS 目标](DNS-WEBRTC.md#dns-goals)冲突的旧业务解析策略按授权移除或替换。用真实查询核对出站，按接入范围单列 DNS 结果。
 
@@ -100,21 +100,61 @@ TUN 和系统代理可以同时开。这时网页可能走系统代理、WebRTC 
 
 ## 订阅格式
 
-给 Agent 的入口包含规则索引和对应的格式。业务规则地址在索引的 `datasets[].resources` 中；入口的 `protections: ["webrtc-guard"]` 指向索引 `protections[].resources` 中的独立防护，建议刷新间隔为 24 小时。`routing_mode: replace` 和 `final_action: PROXY` 分别表示替换业务分流和默认走代理。具体覆写方式按实际客户端确定。
+四份索引供 Codex 读取。索引描述规则能力，不授予安装防护、覆盖设置或访问设备的权限。业务规则地址在索引的 `datasets[].resources` 中；入口的 `protections: ["webrtc-guard"]` 指向索引 `protections[].resources` 中的独立防护，建议刷新间隔为 24 小时。`routing_mode: replace` 和 `final_action: PROXY` 分别表示替换业务分流和默认走代理。具体覆写方式按实际客户端确定。
+
+以下最小片段只示范引用一个广告规则集。按同名字段合并，放在必要技术规则、用户例外和 private 之后，宽泛放行和最终兜底之前。不要覆盖原有列表。完整接入按[业务顺序](#资源与规则语义)补齐并检查已有引用。[回到客户端直链](../README.md#rule-subscriptions)
 
 ### Mihomo
+
+```yaml
+rule-providers:
+  ar-reject:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.yaml
+    path: ./ruleset/ar-reject.yaml
+    interval: 86400
+rules:
+  - RULE-SET,ar-reject,REJECT
+```
 
 索引的 `mihomo` 资源是原生 YAML 规则集，`mihomo_behavior` 标明 `domain`、`ipcidr` 或防护所需的 `classical` 类型。Clash Verge Rev 和 FlClash 等客户端以实际运行的内核为准。[Mihomo 规则集](https://wiki.metacubex.one/config/rule-providers/) · [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [FlClash](https://github.com/chen08209/FlClash)
 
 ### Surge
 
+```ini
+[Rule]
+RULE-SET,https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/reject.list,REJECT,update-interval=86400
+```
+
 索引的 `surge` 资源是 RULE-SET 文本，策略由引用规则集的客户端配置指定。[Surge 规则集](https://manual.nssurge.com/rules/ruleset.html)
 
 ### Shadowrocket
 
+```ini
+[Rule]
+RULE-SET,https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/reject.list,REJECT
+```
+
 小火箭（Shadowrocket）与 Surge 共用 `surge/webrtc-guard.list` 及五类业务文件。防护文件用 `DEST-PORT` 匹配目标端口。请按实际 App 版本逐端口确认远程文件已加载且实际命中并被拒绝，不能仅凭缓存条目齐全断言全部端口生效，再记录刷新结果。项目目前只有小火箭的文本检查和公开版本资料。[客户端证据](CLIENT-EVIDENCE.md#客户端案例)
 
 ### sing-box
+
+```json
+{
+  "route": {
+    "rule_set": [{
+      "type": "remote", "tag": "ar-reject", "format": "source",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.json",
+      "http_client": {"detour": "PROXY"}, "update_interval": "24h"
+    }],
+    "rules": [{"rule_set": "ar-reject", "action": "reject"}]
+  }
+}
+```
+
+按 1.14.4 示例写法，将 `PROXY` 换成能下载规则的已有出站标签，避免下载依赖尚未加载的规则。
 
 索引的 `sing-box` 资源是 source 格式的 JSON 规则集。[sing-box 规则集](https://sing-box.sagernet.org/configuration/rule-set/)
 
@@ -134,7 +174,7 @@ TUN 和系统代理可以同时开。这时网页可能走系统代理、WebRTC 
 
 | 检查点 | 必须保持的准则 |
 | --- | --- |
-| 规则与顺序 | 回读最终规则和默认策略，核对旧业务规则和旧兜底已停用。另行获准保留的域名例外按同一域名条件保持其解析去向 |
+| 规则与顺序 | 回读最终规则和默认策略，核对旧业务规则和旧兜底已停用。原有域名例外按同一域名条件保持其解析去向 |
 | 配置来源与持久化 | 区分原始配置、覆写、当前配置档和运行配置；按实际版本核实谁拥有最终值，订阅刷新后仍须成立 |
 | DNS 全阶段路径 | 首次、备用、再次解析及出站绑定的解析器都遵守域名类别目标；业务直连不自动授权 DNS 直连，节点域名不经该节点所在的代理解析，本地解析标签不证明实际上游。域名类别来自域名规则（含用户例外），IP 规则和中国 IP 兜底不改变它 |
 | 域名与核心自有地址 | 已知域名应按域名规则判断；浏览器独立安全 DNS、QUIC 或 IP 缓存复用可能让连接以纯 IP 进入核心并跳过域名规则，接入时按实际核心能力核对域名嗅探与浏览器 DNS 策略；裸 IP、嗅探和 FakeIP 是不同证据。FakeIP 池、TUN 接口等核心自有地址按运行配置的实际值核对，各地址族的来源可能不同，都不能命中真实 LAN 或中国 IP 兜底 |

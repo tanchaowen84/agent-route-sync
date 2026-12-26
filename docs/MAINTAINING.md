@@ -50,25 +50,33 @@ Mihomo/sing-box 原生验证可在 Linux CI 执行；Surge 是可选本机原生
 
 WebRTC 防护独立发布三种格式，不改变五类业务规则的十五个地址。构建从本地维护的端口与关键字生成资源；参考来源、固定提交和 MIT 许可记录在 sources 与 NOTICE。新增条件须验证三种格式的等效匹配、IP 字面量、IPv6、非标准端口边界、模板优先级和同步失败保留。Mihomo 的 classical 规则使用 YAML 和 `DST-PORT`，不转换为 MRS。原生检查读取候选 YAML 的 `payload`，作为内联 classical 规则交给 `mihomo -t` 逐条解析，并单独检查完整模板。Surge 使用 `DEST-PORT`。小火箭共用该文件，远程加载和命中证据单列。[客户端证据](CLIENT-EVIDENCE.md#客户端案例)
 
-保持已发布的规则地址稳定，下游的配置里写的就是这些地址。下游的部署和更新方式由他们自己决定，本项目不提供这部分代码。
+保持已发布的规则地址稳定，下游的配置里写的就是这些地址。下游的部署和更新方式由他们自己决定，[VPS 示例](VPS.md)仅演示手动接入、验证和回退，不安装服务或定时任务。
 
 维护账号的安全就是所有下游的安全：开启两步验证，不把写权限交给不受信任的自动化。`master` 已禁止强推和删除。
 
 ## 更新项目首页
 
-[GitHub 首页](../README.md)保留可直接复制的接入提示词和规则表。[官网](https://ryuu-restart.github.io/agent-route/)从同一份提示词、[规则目录](../scripts/rule_catalog.py)和客户端入口生成。网站使用仓库内的静态资源，字标采用 [Manrope](https://github.com/googlefonts/manrope) 的轮廓。
-
-在仓库根目录指定一个尚不存在的输出目录。只需 Python 标准库。
+[GitHub README](../README.md)是唯一首页。中英文提示词、四个客户端索引、18 个直链及最小示例在仓库内维护。用 `scripts/update_rule_catalog.py --write` 更新标记间内容，禁止手改生成区。检查普通及优化模式回归、`scripts/check_contracts.py`、旧锚点和 390px 浅色、深色预览。
 
 ```sh
 python3 -B scripts/build_site.py ../agentroute-pages
 ```
 
-改动 [站点模板](../site/)、提示词、客户端入口或规则路径时，先通过单元测试，再核对四个客户端的文件顺序、复制内容、浅色和深色界面及窄屏布局。确认发布范围后，将生成目录中的文件（含 `.nojekyll`）作为 `gh-pages` 分支根目录的内容提交，保留该分支历史。GitHub Pages 从该分支发布。上线后回读官网与 GitHub 首页，确认互链、资源与提示词。仅更新名单时，各直链随 `release` 更新，无需重建网页。
+[Pages 模板](../site/)只保留旧书签跳转和无脚本 GitHub 入口。输出到新目录，只有 `.nojekyll`、`index.html` 和 `app.js`。不复制提示词、名单或图像。先核对目标主线锚点，再单独获准更新 gh-pages 和 About。保留旧分支历史，分别核对源码、静态分支与规则代，网页回退不动 release。
+
+### VPS 示例回归
+
+[四种用法](VPS.md)使用本地合成数据。常规单测检查片段和 POSIX 镜像，运行时回环测试需显式指向受信任的测试核心，不读取客户端配置。用 1.14.4 对照时，在 POSIX 工作区运行以下命令。确认 A 的实际出站、B 的管理隔离及 A 和 AAAA 分别正常、无记录、报错、超时与混合答案，C 的共享 UDP 拒绝、TCP 和独立固定端口 UDP 出口与故障恢复计数，以及 D 的整代切换和回退。未指定二进制时记录跳过。
+
+```sh
+export AGENTROUTE_TEST_SING_BOX="/absolute/path/to/test/sing-box"
+python3 -B -m unittest discover -s scripts -v -p 'test_vps*.py'
+python3 -O -B -m unittest discover -s scripts -v -p 'test_vps*.py'
+```
 
 ## 修改规则定义
 
-五类业务规则、WebRTC 防护和 DNS 辅助资源的用途、动作、顺序、格式与路径集中在[规则目录](../scripts/rule_catalog.py)。生成器从这里读取定义。改完目录后运行 `python3 -B scripts/update_rule_catalog.py --write`，更新四份客户端入口、首页规则表、Schema 中对应的约束和单文件同步工具内嵌的下载清单。省略 `--write` 会检查这些文件是否一致。旧版 v1 的顺序另有兼容用例。
+五类业务规则、WebRTC 防护和 DNS 辅助资源的用途、动作、顺序、格式与路径集中在[规则目录](../scripts/rule_catalog.py)。生成器从这里读取定义。改完目录后运行 `python3 -B scripts/update_rule_catalog.py --write`，更新四份客户端入口、首页客户端直链、Schema 中对应的约束和单文件同步工具内嵌的下载清单。省略 `--write` 会检查这些文件是否一致。旧版 v1 的顺序另有兼容用例。
 
 两次构建对比时固定六个输入、来源版本、公共后缀表和生成时间，核对整个输出目录，包含旧九文件和清单。[只读工具](INSPECT.md)可进一步解释哪份名单变了、一个样本会先命中哪组，以及各客户端验证到了哪一步。
 

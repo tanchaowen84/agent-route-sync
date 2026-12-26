@@ -1,5 +1,9 @@
 # 可选配置参考
 
+[单条最小示例](../docs/CLIENTS.md#订阅格式) · [VPS 配置与恢复](../docs/VPS.md)
+
+以下完整模板包含 DNS 和 WebRTC 防护，可能影响内网、通话和 P2P。先确认范围，未获授权时保留现场设置，勿整份导入。
+
 四套完整模板展示一种实现，不是安装器，也不是 Agent 接入的必经步骤。**实际目标与边界以 [AGENTS](../AGENTS.md)、[CLIENTS](../docs/CLIENTS.md) 和 [DNS-WEBRTC](../docs/DNS-WEBRTC.md) 为准。** Agent 可以按实际版本使用其他实现。
 
 ## 历史验证与能力要求

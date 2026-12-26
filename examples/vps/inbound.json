@@ -1,0 +1,47 @@
+{
+  "dns": {
+    "rules": [
+      {"inbound": "clients", "action": "evaluate", "server": "trusted-dns", "timeout": "2s", "disable_cache": true, "disable_optimistic_cache": true},
+      {"inbound": "clients", "match_response": true, "response_rcode": "NOERROR", "ip_accept_any": true, "action": "respond"},
+      {"inbound": "clients", "match_response": true, "response_rcode": "NOERROR", "query_type": "A", "action": "predefined", "answer": [". 0 IN A 192.0.2.254"]},
+      {"inbound": "clients", "match_response": true, "response_rcode": "NOERROR", "query_type": "AAAA", "action": "predefined", "answer": [". 0 IN AAAA 2001:db8::fffe"]},
+      {"inbound": "clients", "action": "predefined", "rcode": "SERVFAIL"}
+    ]
+  },
+  "route": {
+    "rule_set": [
+      {"type": "local", "tag": "ar-private", "format": "source", "path": "sing-box/private.json"},
+      {"type": "local", "tag": "ar-reject", "format": "source", "path": "sing-box/reject.json"},
+      {"type": "local", "tag": "ar-proxy", "format": "source", "path": "sing-box/proxy.json"},
+      {"type": "local", "tag": "ar-direct", "format": "source", "path": "sing-box/direct.json"}
+    ],
+    "rules": [
+      {"inbound": "clients", "network": "udp", "action": "reject"},
+      {"inbound": "clients", "port": [22, 53, 853, 8443], "action": "reject"},
+      {"inbound": "clients", "rule_set": ["ar-private", "ar-reject"], "action": "reject"},
+      {"inbound": "clients", "domain": ["localhost", "admin.example", "metadata.google.internal"], "action": "reject"},
+      {"inbound": "clients", "domain_suffix": [".local", ".lan", ".internal", ".home.arpa"], "action": "reject"},
+      {"inbound": "clients", "domain": ["shop.example", "work.example"], "action": "resolve", "strategy": "prefer_ipv4", "disable_cache": true, "disable_optimistic_cache": true},
+      {"inbound": "clients", "ip_is_private": true, "action": "reject"},
+      {"inbound": "clients", "ip_cidr": ["0.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "198.18.0.0/15", "224.0.0.0/3", "::/128", "::1/128", "fc00::/7", "fe80::/10", "ff00::/8", "64:ff9b::/96", "192.0.2.10/32", "2001:db8::10/128"], "action": "reject"},
+      {"type": "logical", "mode": "and", "rules": [
+        {"inbound": "clients"},
+        {"ip_cidr": "192.0.2.254/32"},
+        {"ip_cidr": "2001:db8::fffe/128"}
+      ], "action": "reject"},
+      {"type": "logical", "mode": "and", "rules": [
+        {"inbound": "clients", "domain": "work.example", "port": 443},
+        {"ip_cidr": "0.0.0.0/0"},
+        {"ip_cidr": "::/0"},
+        {"rule_set": "ar-proxy"}
+      ], "action": "route", "outbound": "PROXY", "override_address": "203.0.113.11"},
+      {"type": "logical", "mode": "and", "rules": [
+        {"inbound": "clients", "domain": "shop.example", "port": 443},
+        {"ip_cidr": "0.0.0.0/0"},
+        {"ip_cidr": "::/0"},
+        {"rule_set": "ar-direct"}
+      ], "action": "route", "outbound": "DIRECT", "override_address": "203.0.113.12"},
+      {"inbound": "clients", "action": "reject"}
+    ]
+  }
+}

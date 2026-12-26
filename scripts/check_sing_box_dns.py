@@ -108,6 +108,12 @@ def config_for(work, ports, hosts):
 
 @contextmanager
 def running_core(binary, work, config):
+    with running_listeners(binary, work, config) as (ports, logfile):
+        yield ports['dns-test'], ports['route-test'], logfile
+
+
+@contextmanager
+def running_listeners(binary, work, config):
     (work / 'config.json').write_text(json.dumps(config), encoding='utf-8')
     logfile = work / 'core.log'
     # An independent parent bounds the core even if this test runner is terminated.
@@ -135,7 +141,7 @@ finally:
                 if 'sing-box started' in logs:
                     listeners = dict(re.findall(
                         r'inbound/\w+\[([\w-]+)\]: tcp server started at 127\.0\.0\.1:(\d+)', logs))
-                    yield int(listeners['dns-test']), int(listeners['route-test']), logfile
+                    yield {tag: int(port) for tag, port in listeners.items()}, logfile
                     return
                 time.sleep(0.05)
             raise RuntimeError('sing-box startup timed out')

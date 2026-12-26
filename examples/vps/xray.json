@@ -1,0 +1,12 @@
+{
+  "routing": {
+    "rules": [
+      {"type":"field", "inboundTag":["jobs"], "network":"tcp", "domain":["full:billing.example"], "outboundTag":"billing-exit"},
+      {"type":"field", "inboundTag":["jobs"], "network":"tcp", "domain":["full:build.example"], "outboundTag":"build-exit"},
+      {"type":"field", "inboundTag":["jobs"], "network":"tcp,udp", "outboundTag":"deny"}
+    ]
+  },
+  "outbounds": [
+    {"tag":"deny", "protocol":"blackhole", "settings":{}}
+  ]
+}

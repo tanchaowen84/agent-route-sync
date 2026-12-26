@@ -1,0 +1,13 @@
+{
+  "outbounds": [
+    {"type": "socks", "tag": "billing-exit", "server": "127.0.0.1", "server_port": 19081, "version": "5"},
+    {"type": "socks", "tag": "build-exit", "server": "127.0.0.1", "server_port": 19082, "version": "5"}
+  ],
+  "route": {
+    "rules": [
+      {"inbound": "jobs", "network": "tcp", "domain": "billing.example", "action": "route", "outbound": "billing-exit"},
+      {"inbound": "jobs", "network": "tcp", "domain": "build.example", "action": "route", "outbound": "build-exit"},
+      {"inbound": "jobs", "action": "reject"}
+    ]
+  }
+}

@@ -8,6 +8,9 @@ from rule_catalog import (BASE_URL, BUSINESS, CLIENT_FORMATS, DATASETS, DNS_HELP
                           GUARD, GUARD_SCOPE, ORDER, REPOSITORY, format_variants)
 
 
+CLIENT_NAMES = {'mihomo': 'Mihomo', 'surge': 'Surge', 'shadowrocket': 'Shadowrocket', 'sing-box': 'sing-box'}
+
+
 def subscription(client):
     return {
         'schema_version': 1, 'kind': 'agentroute_rule_subscription', 'client': client,
@@ -17,16 +20,30 @@ def subscription(client):
     }
 
 
-def readme_table(protection=False):
-    # Keep the links in one wrappable cell so narrow readers can see every format.
-    heading = '独立防护' if protection else '匹配顺序'
-    rows = [f'| {heading} | 动作 | 直链 |', '| --- | --- | --- |']
-    for position, rule in enumerate((GUARD,) if protection else BUSINESS, 1):
-        label = rule.label if protection else f'**{position:02}** {rule.label} `{rule.id}`'
-        links = [f'[{title}]({BASE_URL}{rule.path(fmt)})' for title, fmt in
-                 (('YAML¹' if protection else 'YAML', 'mihomo'), ('LIST', 'surge'), ('JSON', 'sing-box'))]
-        rows.append(f'| {label} | `{rule.action}` | ' + '&thinsp; '.join(links) + ' |')
-    return '\n' + '\n'.join(rows) + '\n'
+def readme_clients():
+    groups = (
+        ('Mihomo / Clash Meta · YAML', ('mihomo',)),
+        ('Surge / Shadowrocket · LIST', ('surge', 'shadowrocket')),
+        ('sing-box · JSON', ('sing-box',)),
+    )
+    lines = []
+    for title, clients in groups:
+        fmt = CLIENT_FORMATS[clients[0]]
+        lines.extend(f'<a id="{client}"></a>' for client in clients)
+        lines.extend(('', '### ' + title, ''))
+        lines.append(' · '.join(f'[{rule.id}]({BASE_URL}{rule.path(fmt)})'
+                                for rule in BUSINESS) + '<br>')
+        lines.append(f'可选 · [{GUARD.id}]({BASE_URL}{GUARD.path(fmt)})（可能影响通话）')
+        examples = ' · '.join(f'[{CLIENT_NAMES[client]}](docs/CLIENTS.md#{client})'
+                              for client in clients)
+        lines.extend(('', f'最小示例 · {examples}', ''))
+    return '\n' + '\n'.join(lines)
+
+
+def readme_indexes():
+    root = f'https://raw.githubusercontent.com/{REPOSITORY}/master/subscriptions'
+    links = [f'[{name}]({root}/{client}.json)' for client, name in CLIENT_NAMES.items()]
+    return '\n' + ' · '.join(links) + '\n'
 
 
 def standalone_catalog():
@@ -100,10 +117,10 @@ def sync_catalog_files(root, *, write=False):
 
     readme = root / 'README.md'
     content = readme.read_text(encoding='utf-8')
-    for section in ('business', 'protection'):
-        content = replace_section(content, f'<!-- rule-catalog:{section} -->', f'<!-- /rule-catalog:{section} -->',
-                                  readme_table(protection=section == 'protection'))
-    expected[readme] = content
+    content = replace_section(content, '<!-- rule-catalog:clients -->',
+                              '<!-- /rule-catalog:clients -->', readme_clients())
+    expected[readme] = replace_section(content, '<!-- rule-catalog:indexes -->',
+                                       '<!-- /rule-catalog:indexes -->', readme_indexes())
     sync = root / 'scripts/sync_rules.py'
     expected[sync] = replace_section(sync.read_text(encoding='utf-8'), '# BEGIN GENERATED RULE CATALOG',
                                      '# END GENERATED RULE CATALOG', standalone_catalog())

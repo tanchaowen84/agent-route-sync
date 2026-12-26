@@ -241,13 +241,13 @@ def check_documentation(index):
     from update_rule_catalog import sync_catalog_files
 
     sync_catalog_files(ROOT)
-    # Compare the rendered table with the built index independently of the catalog renderer.
-    rule_urls = [group['resources'][fmt]['url'] for group in index['datasets'] + index['protections']
-                 for fmt in ('mihomo', 'surge', 'sing-box')]
+    # Cross-check each group and its order against the generated index, independently of the renderer.
+    rule_urls = [group['resources'][fmt]['url'] for fmt in ('mihomo', 'surge', 'sing-box')
+                 for group in index['datasets'] + index['protections']]
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    table = '\n'.join(line for line in readme.splitlines() if line.startswith('|'))
-    table_urls = re.findall(r'\]\(([^)]+)\)', table)
-    if [url for url in table_urls if url.startswith(index['base_url'])] != rule_urls:
+    catalog = readme.split('<!-- rule-catalog:clients -->')[1].split('<!-- /rule-catalog:clients -->')[0]
+    links = re.findall(r'\]\(([^)]+)\)', catalog)
+    if [url for url in links if url.startswith(index['base_url'])] != rule_urls:
         raise ValueError('readme_rule_table_does_not_match_index')
     projects = {project['id'] for project in REGISTRY['projects']}
     if any(entry['repository'] not in projects for entry in REGISTRY['inputs'].values()):

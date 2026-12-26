@@ -1,0 +1,18 @@
+mode: rule
+allow-lan: false
+port: 18080
+proxies:
+  - {name: PROXY, type: http, server: 127.0.0.1, port: 18081}
+rule-providers:
+  ar-private: {type: file, behavior: domain, path: ./mihomo/private.yaml}
+  ar-reject: {type: file, behavior: domain, path: ./mihomo/reject.yaml}
+  ar-proxy: {type: file, behavior: domain, path: ./mihomo/proxy.yaml}
+  ar-direct: {type: file, behavior: domain, path: ./mihomo/direct.yaml}
+  ar-cn-ip: {type: file, behavior: ipcidr, path: ./mihomo/cn-ip.yaml}
+rules:
+  - RULE-SET,ar-private,DIRECT
+  - RULE-SET,ar-reject,REJECT
+  - RULE-SET,ar-proxy,PROXY
+  - RULE-SET,ar-direct,DIRECT
+  - RULE-SET,ar-cn-ip,DIRECT,no-resolve
+  - MATCH,PROXY

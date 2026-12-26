@@ -1,0 +1,12 @@
+{
+  "inbounds": [
+    {"type": "direct", "tag": "billing-udp", "listen": "127.0.0.1", "listen_port": 19181, "network": "udp", "override_address": "billing.example", "override_port": 443},
+    {"type": "direct", "tag": "build-udp", "listen": "127.0.0.1", "listen_port": 19182, "network": "udp", "override_address": "build.example", "override_port": 443}
+  ],
+  "route": {
+    "rules": [
+      {"inbound": "billing-udp", "action": "route", "outbound": "billing-exit"},
+      {"inbound": "build-udp", "action": "route", "outbound": "build-exit"}
+    ]
+  }
+}

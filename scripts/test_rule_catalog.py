@@ -25,7 +25,8 @@ class RuleCatalogTests(unittest.TestCase):
                 shutil.copyfile(ROOT / name, target)
             shutil.copytree(ROOT / 'subscriptions', root / 'subscriptions')
 
-            modifications = [('README.md', '内网直连 `private` | `DIRECT`', '用途错误 | `REJECT`'),
+            modifications = [('README.md', 'release/mihomo/private.yaml', 'release/mihomo/reject.yaml'),
+                             ('README.md', 'master/subscriptions/surge.json', 'master/subscriptions/mihomo.json'),
                              ('subscriptions/shadowrocket.json', '"format": "surge"', '"format": "mihomo"'),
                              ('scripts/sync_rules.py', "'mihomo/private.yaml'", "'mihomo/other.yaml'"),
                              ('schemas/index.schema.json', '"const": "ipcidr"', '"const": "classical"'),

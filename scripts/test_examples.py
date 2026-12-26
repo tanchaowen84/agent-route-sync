@@ -496,11 +496,14 @@ class AgentGuidanceTests(unittest.TestCase):
                 self.assertRegex(text, r'替换[^。\n]*业务分流[^。\n]*兜底')
                 self.assertIn('备份', text)
                 self.assertIn('保留节点订阅', text)
-        # The copied request authorizes the work; the linked guide owns the SOP.
-        self.assertIn('我授权', prompt)
-        self.assertIn('客户端重载和一次现有节点订阅刷新', prompt)
-        self.assertIn('安装 webrtc-guard', prompt)
-        self.assertRegex(prompt, r'我接受[^。\n]*通话、会议和 P2P')
+        # The prompt defers changes to explicit approval. The guide owns the SOP.
+        self.assertIn('等我确认后', prompt)
+        self.assertIn('例外和解析去向', prompt)
+        self.assertNotRegex(prompt, '我授权|我接受|安装|关闭|所有浏览器|订阅刷新')
+        self.assertIn('不默认改时区、定位、IPv6', guidance)
+        self.assertIn('桌面授权不延伸到服务器', guidance)
+        self.assertIn('保留节点订阅、节点、策略组、用户例外', guidance)
+        self.assertIn('若已变化则重新核对', guidance)
         self.assertIn('停用', guidance)
         self.assertIn('旧业务规则', guidance)
         self.assertIn('旧兜底', guidance)
@@ -517,31 +520,33 @@ class AgentGuidanceTests(unittest.TestCase):
                 links = re.findall(r'\[((?:IP|DNS|WebRTC) 检测)\]\(([^)]+)\)', text)
                 self.assertEqual(links, self.BROWSER_CHECK_LINKS)
 
-    def test_copied_setup_prompt_includes_browser_follow_up(self):
+    def test_copied_prompt_resolves_guide_and_keeps_browser_work_opt_in(self):
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        prompt_section = readme.partition('<a id="agent-prompt"></a>')[2]
-        prompt = prompt_section.partition('```text\n')[2].partition('\n```')[0]
-        self.assertIn(BASE_URL.replace('/release/', '/master/') + 'AGENTS.md', prompt)
-        self.assertIn('及其中的规则索引', prompt)
-        self.assertIn('未验证', prompt)
-        self.assertIn('本机已安装的所有浏览器', prompt)
-        self.assertRegex(prompt, r'在实际使用的配置档[^。\n]*自动安装并配置 WebRTC 防护')
-        self.assertIn('IP、DNS、WebRTC 检测', prompt)
+        prompt = readme.partition('```text\n')[2].partition('\n```')[0]
+        self.assertIn(BASE_URL.replace('/release/', '/master/') + 'AGENTS.md', readme)
+        for term in ('GitHub', 'ryuu-restart/agent-route', 'master 分支读取 AGENTS.md', '公开规则索引', '未验证', '恢复步骤'):
+            self.assertIn(term, prompt)
         guidance = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn(BASE_URL + 'index.json', guidance)
-        # Index, installer, policy, fallback and test URLs remain mandatory in the guide
-        # referenced by the short prompt, instead of being duplicated in both.
-        self.assertIn('本机已安装的所有浏览器', guidance)
-        self.assertIn('Agent 从官方商店补装缺失的扩展', guidance)
-        self.assertIn('WebRTC Network Limiter', guidance)
-        self.assertIn('https://chromewebstore.google.com/detail/webrtc-network-limiter/', guidance)
-        self.assertIn('disable_non_proxied_udp', guidance)
-        self.assertIn('Use my proxy server (if present)', guidance)
-        self.assertIn('Chrome 和 Edge 固定采用此扩展方案', guidance)
-        self.assertIn('等效防护', guidance)
-        self.assertIn('待配置', guidance)
-        self.assertRegex(guidance, r'Agent 在同一实际使用的配置档[^。\n]*执行 IP、DNS 和 WebRTC 检测')
-        self.assertIn('docs/DNS-WEBRTC.md#webrtc-methods', guidance)
+        for term in ('仅限 **Codex**', '禁止使用 Claude', '浏览器扩展需另获授权', '只在指定配置档',
+                     'WebRTC Network Limiter', 'https://chromewebstore.google.com/detail/webrtc-network-limiter/',
+                     'disable_non_proxied_udp', 'Use my proxy server (if present)', '等效防护', '待配置',
+                     '获准后在同一配置档', 'docs/DNS-WEBRTC.md#webrtc-methods'):
+            self.assertIn(term, guidance)
+
+    def test_minimal_rule_examples_select_the_expected_ad_resource(self):
+        doc = (ROOT / 'docs/CLIENTS.md').read_text(encoding='utf-8')
+        def fragment(title):
+            return doc.split('### ' + title + '\n', 1)[1].split('```', 2)[1].split('\n', 1)[1]
+        yaml_rule = yaml.safe_load(fragment('Mihomo'))
+        provider = yaml_rule['rule-providers']['ar-reject']
+        self.assertEqual((provider['url'], provider['behavior']), (BASE_URL + 'mihomo/reject.yaml', 'domain'))
+        self.assertEqual(yaml_rule['rules'], ['RULE-SET,ar-reject,REJECT'])
+        for title, extra in [('Shadowrocket', ''), ('Surge', ',update-interval=86400')]:
+            self.assertEqual(fragment(title).strip(), '[Rule]\nRULE-SET,' + BASE_URL + 'surge/reject.list,REJECT' + extra)
+        route = json.loads(fragment('sing-box'))['route']
+        self.assertEqual(route['rule_set'][0]['url'], BASE_URL + 'sing-box/reject.json')
+        self.assertEqual(route['rules'], [{'rule_set': 'ar-reject', 'action': 'reject'}])
 
     def test_acceptance_standard_keeps_every_item_and_its_evidence_rule(self):
         # The advanced acceptance section defines full-device results. An item that loses
@@ -578,7 +583,7 @@ class PublishedTextTests(unittest.TestCase):
     def test_published_text_has_no_internal_wording(self):
         names = dict(published_text())
         for expected in ('README.md', 'NOTICE.md', 'sources.json', 'docs/SYNC.md', 'examples/full/surge.conf',
-                         'site/index.html', 'site/style.css', 'site/app.js', 'site/assets/routes.svg',
+                         'site/index.html', 'site/app.js', 'examples/vps/mirror.py', 'examples/vps/inbound.json',
                          'schemas/index.schema.json', 'scripts/public_formats.py', '.github/workflows/run.yml'):
             self.assertIn(expected, names)
         for name, text in names.items():

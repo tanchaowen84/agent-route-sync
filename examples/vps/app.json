@@ -1,0 +1,27 @@
+{
+  "inbounds": [
+    {"type": "http", "tag": "app", "listen": "127.0.0.1", "listen_port": 18080}
+  ],
+  "dns": {"servers": [{"type": "local", "tag": "local-dns"}]},
+  "outbounds": [
+    {"type": "http", "tag": "PROXY", "server": "127.0.0.1", "server_port": 18081},
+    {"type": "direct", "tag": "DIRECT", "domain_resolver": "local-dns"}
+  ],
+  "route": {
+    "rule_set": [
+      {"type": "local", "tag": "ar-private", "format": "source", "path": "sing-box/private.json"},
+      {"type": "local", "tag": "ar-reject", "format": "source", "path": "sing-box/reject.json"},
+      {"type": "local", "tag": "ar-proxy", "format": "source", "path": "sing-box/proxy.json"},
+      {"type": "local", "tag": "ar-direct", "format": "source", "path": "sing-box/direct.json"},
+      {"type": "local", "tag": "ar-cn-ip", "format": "source", "path": "sing-box/cn-ip.json"}
+    ],
+    "rules": [
+      {"rule_set": "ar-private", "action": "route", "outbound": "DIRECT"},
+      {"rule_set": "ar-reject", "action": "reject"},
+      {"rule_set": "ar-proxy", "action": "route", "outbound": "PROXY"},
+      {"rule_set": "ar-direct", "action": "route", "outbound": "DIRECT"},
+      {"rule_set": "ar-cn-ip", "action": "route", "outbound": "DIRECT"}
+    ],
+    "final": "PROXY"
+  }
+}
