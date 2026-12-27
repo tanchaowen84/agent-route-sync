@@ -162,6 +162,7 @@ def build(raw, output, versions=None):
         raise ValueError('foreign_domain_dataset_empty_or_truncated')
     if not all(matches(domain, foreign_exact, foreign_suffix) for domain in ('www.google.com', 'github.com')):
         raise ValueError('foreign_domain_coverage_lost')
+    suffix.add('16688.com.cn')
     before_domain_count = len(exact) + len(suffix)
     original_suffix = suffix
     exact, suffix = exclude_foreign(exact, suffix, foreign_exact, foreign_suffix)
