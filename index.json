@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "public_routing_data_only",
-  "generated_at_utc": "2026-12-27T01:47:28.129012+00:00",
+  "generated_at_utc": "2026-12-28T02:18:12.255485+00:00",
   "base_url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/",
   "manifest_url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/manifest.json",
   "agent_guide_url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/master/AGENTS.md",
@@ -54,20 +54,20 @@
         "surge": {
           "path": "surge/reject.list",
           "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/reject.list",
-          "sha256": "fac642ba1206f45680b79290a79645d7c257ab480ee71bfd37a5220e169783ed",
-          "entries": 218275
+          "sha256": "77eb761c3a15a914eeaf9eeec9b46d3df25fb805a7161291a44f11f7b4d6e007",
+          "entries": 218685
         },
         "mihomo": {
           "path": "mihomo/reject.yaml",
           "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.yaml",
-          "sha256": "49923eeddf80f6b761c9e686a284e5fdd88e208dcece553dd2c55df5b8117d68",
-          "entries": 218275
+          "sha256": "c8d9d65cb570c6a84c1f82dc4e9ca681b89de132da1a26e2d7cea4f23279944d",
+          "entries": 218685
         },
         "sing-box": {
           "path": "sing-box/reject.json",
           "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.json",
-          "sha256": "77edcddaeb10b6d398ea75b95f512852a3dc0149fc381f7c7e4cd8fde6406cf3",
-          "entries": 218275
+          "sha256": "9f7a7730c2490bc89a8fd1cced4b140d9f5be8dee816fd68c55b7b8393f39004",
+          "entries": 218685
         }
       }
     },
@@ -251,8 +251,8 @@
       "format": "mrs",
       "path": "mihomo/reject.mrs",
       "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.mrs",
-      "sha256": "cc212c3d5c97a4aea76ab0e9ebfd9b31698b4177128be7eeb3446a24a93a05d2",
-      "entries": 218275
+      "sha256": "52ad7e729a6b0976077586be997b095a316e57ba04957d43a48a46db95494c15",
+      "entries": 218685
     },
     {
       "id": "proxy",
@@ -291,8 +291,8 @@
       "format": "srs",
       "path": "sing-box/reject.srs",
       "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.srs",
-      "sha256": "019246e3abd21300f2e562abf668021ae39cd455f99aea7cdc2bec533d1cb124",
-      "entries": 218275
+      "sha256": "b9e25b22d0bdee438971824eed18f49d58917a06f04a911152df46b8ef6efea3",
+      "entries": 218685
     },
     {
       "id": "proxy",
@@ -347,8 +347,8 @@
       "format": "domain-set",
       "path": "reject.domains",
       "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/reject.domains",
-      "sha256": "9fb93b6a966021b2d8652550d9407ac3a965666382123930cccb6f431130669d",
-      "entries": 218275
+      "sha256": "5e5c7a1ece98a4b677819c8da05f52c5cb3db35c52197d6c1946fa9704c5ea5e",
+      "entries": 218685
     },
     {
       "id": "proxy",
